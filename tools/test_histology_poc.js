@@ -47,7 +47,7 @@ assert(viewerHtml.includes('id="notesDrawer"'), "v0.5 must provide slide notes")
 assert(viewerHtml.includes('id="drawingCanvas"'), "v0.5 must provide drawing overlay");
 assert(viewerHtml.includes('id="bookmarkButton"'), "v0.5 must provide slide bookmark control");
 assert(viewerHtml.includes('id="structureOverlay"'), "v0.5 must provide structure overlay foundation");
-assert(viewerHtml.includes('Library v5.2') || viewerHtml.includes('class="version-badge">v5.2.1'), "viewer must identify Histology edition");
+assert(viewerHtml.includes('Library v5.2') || viewerHtml.includes('class="version-badge">v5.2.2'), "viewer must identify Histology edition");
 assert(viewer.includes('openDrawer(els.drawingDrawer,{modal:false})'), "drawing drawer must be non-modal so the WSI canvas remains interactive");
 assert(viewer.includes('event.stopPropagation()'), "drawing pointer handlers must stop propagation to viewer/backdrop handlers");
 assert(!viewer.includes('if(!currentStroke||!event.buttons)return'), "drawing must not rely on mouse-only event.buttons state");

@@ -7,8 +7,8 @@
   'use strict';
   const PREFIX = 'morphora:histology:student-ui:v521:';
   const copy = {
-    en: {panel:'Panel',openPanel:'Show study panel',closePanel:'Hide study panel',focusMode:'Focus',exitFocus:'Exit focus',aboutSpecimen:'About this specimen',myProgress:'My learning progress',notes:'Notes',draw:'Draw',myLabels:'My labels'},
-    es: {panel:'Panel',openPanel:'Mostrar panel de estudio',closePanel:'Ocultar panel de estudio',focusMode:'Concentrarse',exitFocus:'Salir del enfoque',aboutSpecimen:'Acerca del espécimen',myProgress:'Mi progreso de aprendizaje',notes:'Notas',draw:'Dibujar',myLabels:'Mis etiquetas'}
+    en: {panel:'Panel',toolHint:'Your essentials, all in one place.',viewerEyebrow:'Microscopy workspace',openPanel:'Show study panel',closePanel:'Hide study panel',focusMode:'Focus',exitFocus:'Exit focus',aboutSpecimen:'About this specimen',myProgress:'My learning progress',notes:'Notes',draw:'Draw',myLabels:'My labels'},
+    es: {panel:'Panel',toolHint:'Tus herramientas esenciales, en un solo lugar.',viewerEyebrow:'Espacio de microscopía',openPanel:'Mostrar panel de estudio',closePanel:'Ocultar panel de estudio',focusMode:'Concentrarse',exitFocus:'Salir del enfoque',aboutSpecimen:'Acerca del espécimen',myProgress:'Mi progreso de aprendizaje',notes:'Notas',draw:'Dibujar',myLabels:'Mis etiquetas'}
   };
   const $ = id => document.getElementById(id);
   const stored = (key) => { try { return localStorage.getItem(PREFIX+key); } catch (_) { return null; } };

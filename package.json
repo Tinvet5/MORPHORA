@@ -2,7 +2,7 @@
   "name": "morphora-atlas",
   "version": "5.2.0",
   "private": true,
-  "description": "MORPHORA V5.2.1 student-first Histology UI with V5.2 cloud gateway and Library Manager",
+  "description": "MORPHORA V5.2.2 polished Histology student UI with V5.2 cloud gateway and Library Manager",
   "scripts": {
     "validate": "npm run validate:project",
     "validate:project": "python tools/validate_project.py",
@@ -49,6 +49,6 @@
     "histology:plan:hueso4": "python tools/histology_wsi/export_from_pma.py --slide-id hueso-4 --plan",
     "check:cloud-studio": "node tools/test_cloud_studio.js",
     "check:studio-ux": "node tools/test_studio_zoom.js",
-    "check:student-ui": "node tools/test_histology_student_ui.js"
+    "check:student-ui": "node tools/test_histology_student_ui.js && node tools/test_histology_visual_polish.js"
   }
 }

@@ -11,7 +11,7 @@ const assert = require('node:assert/strict');
 for (const name of ['viewerSidebarToggle','viewerFocusButton','histologySidebar','specimenDetails','progressDisclosure','viewerSlideName','studyButton','personalLabelsButton','scaleOverlay','developerPanel']) {
  assert(html.includes(`id="${name}"`),`${name} must remain in the viewer`);
 }
-assert(html.includes('histology/histology-student-ui.js?v=5.2.1'),'student UI controller must load');
+assert(html.includes('histology/histology-student-ui.js?v=5.2.2'),'student UI controller must load');
 assert(js.includes("histo-panel-collapsed") && js.includes("histo-focus"),'focus and panel layout handlers missing');
 assert(js.includes('localStorage.setItem(PREFIX+key'),'workspace preference persistence missing');
 assert(js.includes('MutationObserver(syncSections)'),'inactive learning sections must react to loaded structures');

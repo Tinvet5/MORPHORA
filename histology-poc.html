@@ -8,6 +8,7 @@
   <title>MORPHORA Histology — Study Workspace</title>
   <link rel="icon" type="image/svg+xml" href="assets/branding/morphora-icon-primary.svg" />
   <link rel="stylesheet" href="histology/histology-poc.css?v=5.2.1" />
+  <link rel="stylesheet" href="histology/histology-visual-polish.css?v=5.2.2" />
   <script defer src="release-meta.js?v=5.2.0"></script>
   <script defer src="app-config.js?v=5.2.0"></script>
   <script defer src="models.js?v=5.2.0"></script>
@@ -24,7 +25,7 @@
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js"></script>
   <script defer src="histology/histology-cloud-library.js?v=5.2"></script>
   <script defer src="histology/histology-poc.js?v=5.2.1"></script>
-  <script defer src="histology/histology-student-ui.js?v=5.2.1"></script>
+  <script defer src="histology/histology-student-ui.js?v=5.2.2"></script>
 </head>
 <body>
   <div class="histology-shell">
@@ -33,7 +34,7 @@
         <span class="module-mark" aria-hidden="true"><img src="assets/histology/morphora-histology-icon.png" alt="" /></span>
         <div>
           <span class="product-kicker" data-copy="moduleKicker">Microscopic atlas</span>
-          <strong><span data-copy="moduleName">Histology</span> <span class="version-badge">v5.2.1</span></strong>
+          <strong><span data-copy="moduleName">Histology</span> <span class="version-badge">v5.2.2</span></strong>
         </div>
       </a>
       <div class="header-actions">
@@ -81,11 +82,12 @@
 
         <section class="tools-section" aria-labelledby="toolsTitle">
           <div class="section-label-row"><div><p class="section-kicker" data-copy="workspaceEyebrow">Workspace</p><h2 id="toolsTitle" data-copy="studentTools">Student tools</h2></div></div>
+          <p class="section-description" data-ui-copy="toolHint">Your essentials, all in one place.</p>
           <div class="student-tools">
-            <button class="tool-button" id="notesButton" type="button"><span aria-hidden="true">▤</span><strong data-copy="notes">Notes</strong><small id="notesStatus">Empty</small></button>
-            <button class="tool-button" id="drawButton" type="button"><span aria-hidden="true">✎</span><strong data-copy="draw">Draw</strong><small id="drawingStatus">0 strokes</small></button>
-            <button class="tool-button" id="personalLabelsButton" type="button"><span aria-hidden="true">◉</span><strong data-copy="personalLabels">My labels</strong><small id="personalLabelsStatus">0 labels</small></button>
-            <button class="tool-button" id="bookmarkButton" type="button" aria-pressed="false"><span id="bookmarkIcon" aria-hidden="true">☆</span><strong data-copy="bookmark">Bookmark</strong><small id="bookmarkStatus">Save slide</small></button>
+            <button class="tool-button" id="notesButton" type="button"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><strong data-copy="notes">Notes</strong><small id="notesStatus">Empty</small><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-button" id="drawButton" type="button"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.8-1.1L19 8.7a2 2 0 0 0 0-2.8l-.9-.9a2 2 0 0 0-2.8 0L5.1 15.2 4 20Z"/><path d="M4 20h16"/></svg></span><strong data-copy="draw">Draw</strong><small id="drawingStatus">0 strokes</small><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-button" id="personalLabelsButton" type="button"><span class="tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5c0 5-8 10-8 10s-8-5-8-10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="11" r="2.7"/></svg></span><strong data-copy="personalLabels">My labels</strong><small id="personalLabelsStatus">0 labels</small><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-button" id="bookmarkButton" type="button" aria-pressed="false"><span class="tool-icon" id="bookmarkIcon" aria-hidden="true">☆</span><strong data-copy="bookmark">Bookmark</strong><small id="bookmarkStatus">Save slide</small><span class="tool-arrow" aria-hidden="true">↗</span></button>
           </div>
         </section>
 
@@ -116,14 +118,14 @@
 
       <section class="viewer-column">
         <div class="viewer-topbar">
-          <button class="workspace-view-button" id="viewerSidebarToggle" type="button" aria-controls="histologySidebar" aria-expanded="true" title="Toggle study panel"><span aria-hidden="true">☰</span><span data-ui-copy="panel">Panel</span></button>
-          <div class="viewer-title-wrap"><strong id="viewerSlideName">Digital slide</strong></div>
+          <button class="workspace-view-button" id="viewerSidebarToggle" type="button" aria-controls="histologySidebar" aria-expanded="true" title="Toggle study panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span data-ui-copy="panel">Panel</span></button>
+          <div class="viewer-title-wrap"><span class="viewer-eyebrow" data-ui-copy="viewerEyebrow">Microscopy workspace</span><strong id="viewerSlideName">Digital slide</strong></div>
           <div class="viewer-readouts" aria-live="polite">
             <span><small data-copy="magnification">Magnification</small><strong id="magnificationReadout">—</strong></span>
             <span><small data-copy="resolution">Resolution</small><strong id="resolutionReadout">—</strong></span>
             <span><small data-copy="position">Position</small><strong id="positionReadout">—</strong></span>
           </div>
-          <button class="workspace-view-button focus-mode-button" id="viewerFocusButton" type="button" aria-pressed="false" title="Focus on slide"><span aria-hidden="true">⤢</span><span data-ui-copy="focusMode">Focus</span></button>
+          <button class="workspace-view-button focus-mode-button" id="viewerFocusButton" type="button" aria-pressed="false" title="Focus on slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3"/></svg><span data-ui-copy="focusMode">Focus</span></button>
         </div>
 
         <div class="viewer-stage" id="viewerStage">
@@ -177,9 +179,9 @@
           <div class="toolbar-separator" aria-hidden="true"></div>
           <button class="toolbar-toggle is-on" type="button" id="toolbarStructuresButton" aria-pressed="true"><span data-copy="structures">Structures</span><span class="count-pill" id="structureCountBadge">0</span></button>
           <div class="viewer-quick-actions" role="group" aria-label="Personal study tools">
-            <button type="button" id="quickNotesButton" aria-label="Notes" title="Notes"><span aria-hidden="true">▤</span><span data-ui-copy="notes">Notes</span></button>
-            <button type="button" id="quickDrawButton" aria-label="Draw" title="Draw"><span aria-hidden="true">✎</span><span data-ui-copy="draw">Draw</span></button>
-            <button type="button" id="quickLabelsButton" aria-label="My labels" title="My labels"><span aria-hidden="true">◉</span><span data-ui-copy="myLabels">My labels</span></button>
+            <button type="button" id="quickNotesButton" aria-label="Notes" title="Notes"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span><span data-ui-copy="notes">Notes</span></button>
+            <button type="button" id="quickDrawButton" aria-label="Draw" title="Draw"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.8-1.1L19 8.7a2 2 0 0 0 0-2.8l-.9-.9a2 2 0 0 0-2.8 0L5.1 15.2 4 20Z"/></svg></span><span data-ui-copy="draw">Draw</span></button>
+            <button type="button" id="quickLabelsButton" aria-label="My labels" title="My labels"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5c0 5-8 10-8 10s-8-5-8-10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="11" r="2.7"/></svg></span><span data-ui-copy="myLabels">My labels</span></button>
           </div>
           <div class="toolbar-spacer"></div>
           <span class="toolbar-note" id="toolbarNote">Whole-slide image</span>
