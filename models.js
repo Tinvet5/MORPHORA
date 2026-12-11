@@ -270,6 +270,18 @@
       if (!text(label?.name)) errors.push(`${prefix} name is required.`);
       validatePoint(label?.position, `${prefix}.position`, errors);
       if (label?.labelPosition !== undefined) validatePoint(label.labelPosition, `${prefix}.labelPosition`, errors);
+      if (label?.zoomVisibility !== undefined) {
+        const visibility = label.zoomVisibility;
+        if (!isPlainObject(visibility)) errors.push(`${prefix}.zoomVisibility must be an object.`);
+        else {
+          const min = finite(visibility.min);
+          const max = visibility.max == null ? null : finite(visibility.max);
+          if (min === null || min < 1 || min > 64) errors.push(`${prefix}.zoomVisibility.min must be from 1 to 64.`);
+          if (visibility.max != null && (max === null || max < 1 || max > 64 || (min !== null && max < min))) {
+            errors.push(`${prefix}.zoomVisibility.max must be blank or from min to 64.`);
+          }
+        }
+      }
       if (!CONTENT_STATUSES.has(label?.status)) errors.push(`${prefix} status is invalid.`);
       const quiz = label?.quiz;
       if (!isPlainObject(quiz)) errors.push(`${prefix}.quiz must be an object.`);

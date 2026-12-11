@@ -1065,3 +1065,61 @@ body.reposition-label-mode .studio-label-overlay.selected .studio-anchor-handle 
 .cloud-studio-panel .cloud-studio-note{font-size:11px;opacity:.74}
 .cloud-studio-actions button,.cloud-studio-history button{min-height:35px}
 @media (max-width:720px){.cloud-studio-panel{margin:8px;padding:12px}.cloud-studio-actions button{flex:1 1 140px}}
+
+/* MORPHORA V5.1.1 — flexible Studio viewport; cloud controls can no longer push the inspector off screen. */
+body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; overflow: hidden; }
+.studio-header, .studio-mobile-tabs, .studio-device-advisory { flex: 0 0 auto; }
+.studio-layout { flex: 1 1 auto; height: auto; min-height: 0; overflow: hidden; }
+.studio-layout > .studio-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.studio-workspace { min-height: 0; overflow: hidden; }
+.workspace-toolbar { min-width: 0; }
+.workspace-toolbar > * { min-width: 0; }
+.mode-switcher, .toolbar-actions { flex-wrap: wrap; }
+.workspace-footer { min-height: 36px; }
+.workspace-footer > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cloud-studio-panel { display: block; flex: 0 0 auto; max-height: min(46dvh, 380px); overflow-y: auto; margin: 6px 12px 8px; padding: 8px 14px; }
+.cloud-studio-panel:not([open]) { overflow: visible; }
+.cloud-studio-overview { cursor: pointer; list-style: none; align-items: center; }
+.cloud-studio-overview::-webkit-details-marker { display: none; }
+.cloud-studio-panel .cloud-studio-overview h2 { margin: 0 0 2px; }
+.cloud-studio-panel .cloud-studio-overview p { font-size: 11px; }
+.cloud-studio-expand { font-size: 11px; color: var(--brand-teal-bright); white-space: nowrap; }
+.cloud-studio-panel[open] .cloud-studio-expand span { display: inline-block; transform: rotate(180deg); }
+.cloud-studio-body { display: grid; gap: 10px; padding-top: 12px; }
+.cloud-studio-panel:not([open]) .cloud-studio-body { display: none; }
+.zoom-visibility-fieldset { display: grid; gap: 10px; padding: 12px; margin: 0; border: 1px solid var(--border); border-radius: 10px; }
+.zoom-visibility-fieldset legend { color: var(--text); font-weight: 700; font-size: 12px; }
+.zoom-visibility-fieldset p, .zoom-visibility-fieldset small { margin: 0; color: var(--text-muted); font-size: 11px; line-height: 1.5; }
+.zoom-visibility-fieldset label { display: grid; gap: 4px; color: var(--text-muted); font-size: 11px; }
+.zoom-visibility-fieldset .field-grid { min-width: 0; }
+.zoom-visibility-fieldset input { width: 100%; min-width: 0; }
+#zoomReadout { white-space: nowrap; font-variant-numeric: tabular-nums; }
+#zoomFilterButton[aria-pressed="true"] { border-color: var(--brand-teal-bright); background: color-mix(in srgb, var(--brand-teal) 28%, transparent); }
+body.preview-mode .studio-label-overlay { pointer-events: none; }
+@media (max-width: 900px) {
+  body { height: 100dvh; overflow: hidden; }
+  .studio-layout { flex: 1 1 auto; height: auto; min-height: 0; }
+  .studio-layout > [data-studio-panel] { height: 100%; min-height: 0; }
+  .studio-workspace { min-height: 0; }
+  .mode-switcher, .toolbar-actions { flex-wrap: nowrap; overflow-x: auto; }
+  .cloud-studio-panel { margin: 5px 8px; }
+}
+@media (max-width: 620px) {
+  .studio-workspace { grid-template-rows: auto minmax(0,1fr) auto; }
+  .studio-workspace .viewer-shell { min-height: 0; }
+  .cloud-studio-overview { align-items: flex-start; gap: 8px; }
+  .cloud-studio-expand { white-space: normal; text-align: right; }
+  .workspace-footer > div:last-child { font-size: 10px; }
+}
+/* Toolbar can wrap on laptop widths without clipping its final row. */
+@media (min-width: 901px) {
+  .studio-workspace { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .workspace-toolbar { min-height: 56px; height: auto; flex-wrap: wrap; }
+}
+/* At desktop widths, keep one clean tool row and allow horizontal scrolling of editing modes. */
+@media (min-width: 901px) {
+  .workspace-toolbar { flex-wrap: nowrap; }
+  .mode-switcher { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .toolbar-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+  .mode-button, .tool-button { white-space: nowrap; }
+}

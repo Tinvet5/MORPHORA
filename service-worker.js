@@ -3,7 +3,7 @@
 // V5.0.5 final hardening — cache-coherent runtime with route-aware offline recovery
 
 importScripts("./release-meta.js", "./app-config.js");
-const VERSION = self.MORPHORA_CONFIG?.version || "5.1.0";
+const VERSION = self.MORPHORA_CONFIG?.version || "5.1.1";
 const ASSET_VERSION = self.MORPHORA_CONFIG?.assetVersion || self.MORPHORA_RELEASE?.assetVersion || `${VERSION}-dev`;
 const CACHE_TOKEN = String(ASSET_VERSION).replace(/[^a-zA-Z0-9._-]/g, "-");
 const SHELL_CACHE = `morphora-shell-${CACHE_TOKEN}`;

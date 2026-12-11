@@ -436,7 +436,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let notesSearchQuery = "";
   let annotationToastTimer = null;
 
-  const labelZoomThreshold = 1.2;
+  const labelZoomThreshold = 1.2; // Fallback for older cached pages without the shared zoom helper.
+  const ZoomVisibility = window.MorphoraZoomVisibility || null;
 
   // =========================
   // GENERAL HELPERS
@@ -1226,7 +1227,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function refreshLabelVisibility() {
     const currentZoom = getCurrentZoom();
-    const zoomAllowsLabels = currentZoom > labelZoomThreshold;
+    const zoomFactor = ZoomVisibility?.factor?.(viewer.viewport) ?? currentZoom;
     let totalLabelCount = 0;
     let matchCount = 0;
 
@@ -1262,7 +1263,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       element.classList.remove("learning-anchor-only", "learning-highlight");
       const shouldExistInLayout = labelsVisible && matchesSearch;
-      const shouldBeInteractive = shouldExistInLayout && zoomAllowsLabels;
+      const zoomAllowsLabel = ZoomVisibility
+        ? ZoomVisibility.visible(element._morphoraLabelData, zoomFactor)
+        : currentZoom > labelZoomThreshold;
+      const shouldBeInteractive = shouldExistInLayout && zoomAllowsLabel;
 
       element.style.display = shouldExistInLayout ? "block" : "none";
       element.style.opacity = shouldBeInteractive ? "1" : "0";

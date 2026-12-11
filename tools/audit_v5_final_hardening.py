@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports" / "v5-final-hardening-audit.json"
-VERSION = "5.1.0"
+VERSION = "5.1.1"
 
 
 def read(rel: str) -> str:
@@ -67,9 +67,9 @@ def main() -> int:
         passes.append("Cloud sync starts only after local principal restoration and ignores vault-originated hydration events")
 
     index = read("index.html")
-    auth_pos = index.find("backend/auth-service.js?v=5.1.0")
-    vault_pos = index.find("backend/local-vault.js?v=5.1.0")
-    personal_pos = index.find("backend/personal-sync-service.js?v=5.1.0")
+    auth_pos = index.find("backend/auth-service.js?v=5.1.1")
+    vault_pos = index.find("backend/local-vault.js?v=5.1.1")
+    personal_pos = index.find("backend/personal-sync-service.js?v=5.1.1")
     if min(auth_pos, vault_pos, personal_pos) < 0 or not (auth_pos < vault_pos < personal_pos):
         errors.append("index.html must load auth-service → local-vault → personal-sync-service in deterministic order")
     for token in ('id="deviceProtectionState"', 'id="deviceProtectionCreate"', 'id="deviceProtectionRestore"'):

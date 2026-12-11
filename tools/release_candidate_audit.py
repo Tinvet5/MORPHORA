@@ -281,8 +281,8 @@ def main() -> int:
     audit = Audit()
     package = read_json(ROOT / "package.json")
     version = str(package.get("version") or "")
-    if version != "5.1.0":
-        audit.error(f"package.json: V5.1 gate expected version 5.1.0; found {version!r}")
+    if version != "5.1.1":
+        audit.error(f"package.json: V5.1 gate expected version 5.1.1; found {version!r}")
 
     audit_html(audit, version)
     audit_versions(audit, version)

@@ -64,7 +64,7 @@ assert(viewer.includes('saveNotes'), "notes persistence missing");
 assert(viewer.includes('toggleBookmark'), "bookmark persistence missing");
 assert(viewerCss.includes('.developer-panel'), "developer panel styles missing");
 assert(viewerCss.includes('.drawing-overlay'), "drawing overlay styles missing");
-assert(release.includes('5.1.0-cloud-studio-v1'), "release must use the V5.1 cache token without changing Histology v0.8.3");
+assert(release.includes('5.1.1-studio-ux'), "release must use the V5.1 cache token without changing Histology v0.8.3");
 
 assert(viewerHtml.includes('id="structureEditorDrawer"'), "v0.5 must provide structure editor drawer");
 assert(viewerHtml.includes('id="studioAddPointButton"'), "v0.5 must provide point authoring control");

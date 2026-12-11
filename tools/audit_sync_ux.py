@@ -9,7 +9,7 @@ errors=[]; warnings=[]; passes=[]
 def text(rel): return (ROOT/rel).read_text(encoding='utf-8')
 
 index=text('index.html'); cloud=text('backend/cloud-sync-engine.js'); personal=text('backend/personal-sync-service.js'); ui=text('backend/sync-center-ui.js'); css=text('style.css'); sw=text('service-worker.js')
-for token in ('id="syncCenterCard"','id="syncCenterSyncNow"','id="syncCenterReview"','id="syncCenterIssueList"','backend/sync-center-ui.js?v=5.1.0'):
+for token in ('id="syncCenterCard"','id="syncCenterSyncNow"','id="syncCenterReview"','id="syncCenterIssueList"','backend/sync-center-ui.js?v=5.1.1'):
     if token not in index: errors.append(f'Sync Center integration missing: {token}')
 if not errors: passes.append('Signed-in account UI exposes versioned Sync Center status, counters and recovery controls')
 for token in ('resolveConflict','retryAllFailed','expectedRevision = Number.isInteger(remoteRevision)'):

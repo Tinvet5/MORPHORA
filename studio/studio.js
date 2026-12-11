@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   I18n.applyDom?.();
   const Validation = window.MorphoraValidation || null;
   const Cloud = window.MorphoraAtlasPublishing || null;
+  const ZoomVisibility = window.MorphoraZoomVisibility;
   const Storage = window.MorphoraStudioStorage || { supported: false, async putImage() { return false; }, async getImage() { return null; }, async deleteImage() { return false; } };
   const Perf = window.MorphoraPerformance || {
     profile: { id: "balanced", label: "Balanced" },
@@ -104,6 +105,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     undoButton: document.getElementById("undoButton"),
     redoButton: document.getElementById("redoButton"),
     resetViewButton: document.getElementById("resetViewButton"),
+    zoomFilterButton: document.getElementById("zoomFilterButton"),
+    zoomReadout: document.getElementById("zoomReadout"),
+    cloudStudioPanel: document.getElementById("cloudStudioPanel"),
     viewerShell: document.getElementById("viewerShell"),
     studioViewer: document.getElementById("studioViewer"),
     studioViewerState: document.getElementById("studioViewerState"),
@@ -131,6 +135,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     labelQuizEligibleInput: document.getElementById("labelQuizEligibleInput"),
     labelDifficultyInput: document.getElementById("labelDifficultyInput"),
     labelAcceptedRadiusInput: document.getElementById("labelAcceptedRadiusInput"),
+    labelMinZoomInput: document.getElementById("labelMinZoomInput"),
+    labelMaxZoomInput: document.getElementById("labelMaxZoomInput"),
+    zoomSetCurrentButton: document.getElementById("zoomSetCurrentButton"),
     anchorXInput: document.getElementById("anchorXInput"),
     anchorYInput: document.getElementById("anchorYInput"),
     repositionAnchorButton: document.getElementById("repositionAnchorButton"),
@@ -186,6 +193,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   let autosaveTimer = null;
   let toastTimer = null;
   let activeDragCleanup = null;
+  let zoomFilterEnabled = false;
+  let resizeObserver = null;
   let activeImageLoad = null;
   let fieldEditSnapshotTaken = false;
   const localImageSessions = new Map();
@@ -1728,8 +1737,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     viewer.addHandler("animation", updateAllOverlayGeometry);
+    viewer.addHandler("zoom", updateStudioZoomVisibility);
     viewer.addHandler("resize", updateAllOverlayGeometry);
     viewer.addHandler("canvas-click", handleCanvasClick);
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => requestAnimationFrame(resizeStudioViewport));
+      resizeObserver.observe(elements.viewerShell);
+    }
     viewer.addHandler("canvas-hover", (event) => {
       if (!event.position || !viewer.viewport) return;
       const point = viewer.viewport.pointFromPixel(event.position);
@@ -1943,12 +1957,49 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function updateAllOverlayGeometry() {
     overlayByLabelKey.forEach((_, labelKey) => updateOverlayGeometry(labelKey));
+    updateStudioZoomVisibility();
+  }
+
+  function currentZoomFactor() {
+    return ZoomVisibility?.factor?.(viewer?.viewport) ?? 1;
+  }
+
+  function updateStudioZoomVisibility() {
+    const factor = currentZoomFactor();
+    const filter = mode === "preview" || zoomFilterEnabled;
+    let shown = 0;
+    overlayByLabelKey.forEach((overlay, key) => {
+      const label = getLabel(key);
+      const inRange = !filter || !label || ZoomVisibility.visible(label, factor);
+      // Selected labels remain editable, even when zoom filtering is turned on.
+      const visible = inRange || (mode !== "preview" && key === selectedLabelKey);
+      overlay.element.style.display = visible ? "" : "none";
+      overlay.element.setAttribute("aria-hidden", String(!visible));
+      if (visible) shown += 1;
+    });
+    if (elements.zoomReadout) {
+      elements.zoomReadout.textContent = `Zoom ${factor.toFixed(2)}× · ${shown}/${overlayByLabelKey.size} labels`;
+    }
+  }
+
+  function resizeStudioViewport() {
+    if (!viewer?.viewport) return;
+    const width = elements.studioViewer.clientWidth;
+    const height = elements.studioViewer.clientHeight;
+    if (!width || !height) return;
+    const size = new OpenSeadragon.Point(width, height);
+    // An explicit resize keeps navigator and overlays aligned when cloud controls expand/collapse.
+    viewer.viewport.resize(size, true);
+    viewer.viewport.applyConstraints();
+    viewer.forceRedraw?.();
+    updateAllOverlayGeometry();
   }
 
   function syncOverlaySelection() {
     overlayByLabelKey.forEach((overlay, labelKey) => {
       overlay.element.classList.toggle("selected", labelKey === selectedLabelKey);
     });
+    updateStudioZoomVisibility();
   }
 
   function pointerToViewportPoint(event) {
@@ -1960,32 +2011,39 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function beginOverlayDrag(event, labelKey, target) {
     if (["preview", "reposition", "reposition-label"].includes(mode)) return;
+    if (event.isPrimary === false || (event.pointerType === "mouse" && event.button !== 0)) return;
     event.preventDefault();
     event.stopPropagation();
+    activeDragCleanup?.();
     selectLabel(labelKey);
-
     const label = getLabel(labelKey);
-    if (!label) return;
+    if (!label || !viewer?.viewport) return;
 
+    const pointerId = event.pointerId;
+    const handle = event.currentTarget;
     const startAnchor = deepClone(label.position);
     const startLabel = deepClone(getEffectiveLabelPosition(label));
     const startPointer = pointerToViewportPoint(event);
     const startClient = { x: event.clientX, y: event.clientY };
     let moved = false;
+    let ended = false;
     let historyCaptured = false;
-
     viewer.setMouseNavEnabled(false);
-    event.currentTarget.setPointerCapture?.(event.pointerId);
 
     const move = (moveEvent) => {
+      if (ended || moveEvent.pointerId !== pointerId) return;
+      if (moveEvent.pointerType === "mouse" && moveEvent.buttons === 0) {
+        finish("commit"); // The release can occur outside the window on some devices.
+        return;
+      }
       const travel = Math.hypot(moveEvent.clientX - startClient.x, moveEvent.clientY - startClient.y);
       if (!moved && travel < 3) return;
-      moved = true;
       if (!historyCaptured) {
         pushHistorySnapshot();
         historyCaptured = true;
       }
-
+      moved = true;
+      moveEvent.preventDefault();
       const point = pointerToViewportPoint(moveEvent);
       if (target === "anchor") {
         const deltaX = point.x - startPointer.x;
@@ -1998,41 +2056,72 @@ document.addEventListener("DOMContentLoaded", async () => {
           x: roundCoordinate(startLabel.x + deltaX),
           y: roundCoordinate(startLabel.y + deltaY)
         };
-        viewer.updateOverlay(
-          overlayByLabelKey.get(labelKey).element,
+        const overlay = overlayByLabelKey.get(labelKey);
+        if (overlay) viewer.updateOverlay(
+          overlay.element,
           new OpenSeadragon.Point(label.position.x, label.position.y),
           OpenSeadragon.Placement.CENTER
         );
       } else {
         label.labelPosition = point;
       }
-
       setDirty(true);
       updateOverlayGeometry(labelKey);
       updateInspectorCoordinates();
     };
 
-    const end = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", end);
-      window.removeEventListener("pointercancel", end);
+    const onUp = (upEvent) => {
+      if (upEvent.pointerId === pointerId) finish("commit");
+    };
+    const onCancel = (cancelEvent) => {
+      if (!cancelEvent || cancelEvent.pointerId === pointerId) finish("cancel");
+    };
+    const onLostCapture = (lostEvent) => {
+      if (lostEvent.pointerId === pointerId) finish("commit");
+    };
+
+    function finish(outcome = "commit") {
+      if (ended) return;
+      ended = true;
+      // Capture phase matters: overlay pointerup handlers stop bubbling.
+      window.removeEventListener("pointermove", move, true);
+      window.removeEventListener("pointerup", onUp, true);
+      window.removeEventListener("pointercancel", onCancel, true);
+      window.removeEventListener("blur", onCancel);
+      handle.removeEventListener("lostpointercapture", onLostCapture);
+      try {
+        if (handle.hasPointerCapture?.(pointerId)) handle.releasePointerCapture(pointerId);
+      } catch (_) { /* Pointer may have been released already. */ }
       viewer.setMouseNavEnabled(true);
       activeDragCleanup = null;
+      if (outcome === "cancel" && moved) {
+        label.position = startAnchor;
+        label.labelPosition = startLabel;
+        const overlay = overlayByLabelKey.get(labelKey);
+        if (overlay) viewer.updateOverlay(overlay.element,
+          new OpenSeadragon.Point(startAnchor.x, startAnchor.y), OpenSeadragon.Placement.CENTER);
+      }
       if (moved) {
         updateOverlayGeometry(labelKey);
         updateInspectorCoordinates();
         updateLabelList();
         validateAndRender();
         updateUndoRedoButtons();
-        const coordinates = target === "anchor" ? label.position : getEffectiveLabelPosition(label);
-        showToast(`${target === "anchor" ? "Anchor" : "Label"} set to ${coordinates.x.toFixed(4)}, ${coordinates.y.toFixed(4)}.`);
+        if (outcome === "commit") {
+          const coordinates = target === "anchor" ? label.position : getEffectiveLabelPosition(label);
+          showToast(`${target === "anchor" ? "Anchor" : "Label"} placed at ${coordinates.x.toFixed(4)}, ${coordinates.y.toFixed(4)}.`);
+        }
       }
-    };
+    }
 
-    activeDragCleanup = end;
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", end, { once: true });
-    window.addEventListener("pointercancel", end, { once: true });
+    activeDragCleanup = () => finish("commit");
+    // Capture listeners run before the overlay's own stopPropagation listeners.
+    window.addEventListener("pointermove", move, { capture: true, passive: false });
+    window.addEventListener("pointerup", onUp, true);
+    window.addEventListener("pointercancel", onCancel, true);
+    window.addEventListener("blur", onCancel);
+    handle.addEventListener("lostpointercapture", onLostCapture);
+    try { handle.setPointerCapture?.(pointerId); } catch (_) { /* Window capture remains active. */ }
   }
 
   function handleCanvasClick(event) {
@@ -2233,6 +2322,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       const status = document.createElement("span");
       status.className = "label-list-status";
       status.textContent = label.status || I18n.t("studio.draft");
+      button.title = `${getStudioLabelName(label)} · Zoom ${ZoomVisibility.summary(label)}`;
 
       button.append(order, name, status);
       button.addEventListener("click", () => selectLabel(label._studioKey));
@@ -2278,6 +2368,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     elements.labelAcceptedRadiusInput.value = Number.isFinite(Number(label.acceptedRadius))
       ? Number(label.acceptedRadius).toFixed(3)
       : "0.045";
+    const zoomRange = ZoomVisibility.range(label);
+    elements.labelMinZoomInput.value = zoomRange.min;
+    elements.labelMaxZoomInput.value = zoomRange.max ?? "";
     elements.anchorXInput.value = label.position.x.toFixed(4);
     elements.anchorYInput.value = label.position.y.toFixed(4);
     elements.labelXInput.value = labelPosition.x.toFixed(4);
@@ -2443,6 +2536,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       elements.modeGuidance.textContent = I18n.t("studio.guidanceBrowse");
       elements.studioViewer.style.cursor = "default";
     }
+    updateStudioZoomVisibility();
     A11y.announce(elements.modeGuidance.textContent);
   }
 
@@ -2477,6 +2571,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     label.difficulty = elements.labelDifficultyInput.value;
     const acceptedRadius = Number(elements.labelAcceptedRadiusInput.value);
     if (Number.isFinite(acceptedRadius)) label.acceptedRadius = roundCoordinate(acceptedRadius);
+    const zoomMin = Number(elements.labelMinZoomInput.value);
+    const zoomMaxText = elements.labelMaxZoomInput.value.trim();
+    label.zoomVisibility = {
+      min: Number.isFinite(zoomMin) ? zoomMin : ZoomVisibility.DEFAULT_MIN,
+      max: zoomMaxText === "" ? null : Number(zoomMaxText)
+    };
     const anchorX = Number(elements.anchorXInput.value);
     const anchorY = Number(elements.anchorYInput.value);
     const labelX = Number(elements.labelXInput.value);
@@ -2502,6 +2602,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     elements.inspectorTitle.textContent = getStudioLabelName(label);
     renderTranslationStatus(label);
     refreshLocalizedStudioOverlays();
+    updateStudioZoomVisibility();
     setDirty(true);
     updateLabelList();
     validateAndRender();
@@ -3032,6 +3133,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     elements.duplicateLabelButton.addEventListener("click", duplicateSelectedLabel);
     elements.deleteLabelButton.addEventListener("click", deleteSelectedLabel);
     elements.resetLabelPositionButton.addEventListener("click", resetAutomaticLabelPosition);
+    elements.zoomFilterButton.addEventListener("click", () => {
+      zoomFilterEnabled = !zoomFilterEnabled;
+      elements.zoomFilterButton.setAttribute("aria-pressed", String(zoomFilterEnabled));
+      elements.zoomFilterButton.textContent = `Zoom: ${zoomFilterEnabled ? "On" : "Off"}`;
+      updateStudioZoomVisibility();
+    });
+    elements.zoomSetCurrentButton.addEventListener("click", () => {
+      const label = getLabel();
+      if (!label) return;
+      pushHistorySnapshot();
+      const factor = Math.min(ZoomVisibility.MAX_FACTOR, Math.max(1, currentZoomFactor()));
+      elements.labelMinZoomInput.value = factor.toFixed(2);
+      const max = Number(elements.labelMaxZoomInput.value);
+      if (elements.labelMaxZoomInput.value.trim() && max < factor) elements.labelMaxZoomInput.value = "";
+      updateSelectedLabelFromForm();
+      updateInspector();
+      updateUndoRedoButtons();
+      showToast(`Label minimum zoom set to ${factor.toFixed(2)}×.`);
+    });
+    elements.cloudStudioPanel.addEventListener("toggle", () => requestAnimationFrame(resizeStudioViewport));
 
     const viewMetadataFields = [
       elements.viewTitleInput,
@@ -3068,6 +3189,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       elements.labelQuizEligibleInput,
       elements.labelDifficultyInput,
       elements.labelAcceptedRadiusInput,
+      elements.labelMinZoomInput,
+      elements.labelMaxZoomInput,
       elements.anchorXInput,
       elements.anchorYInput,
       elements.labelXInput,

@@ -1,19 +1,19 @@
 {
   "name": "morphora-atlas",
-  "version": "5.1.0",
+  "version": "5.1.1",
   "private": true,
-  "description": "MORPHORA V5.1 Cloud Publishing Studio — Anatomy and Histology",
+  "description": "MORPHORA V5.1.1 Studio usability, label drag and zoom visibility",
   "scripts": {
     "validate": "npm run validate:project",
     "validate:project": "python tools/validate_project.py",
     "validate:atlas": "python tools/validate_atlas.py",
-    "check:js": "node --check release-meta.js && node --check app-config.js && node --check backend-config.js && node --check models.js && node --check storage.js && node --check backend/supabase-loader.js && node --check backend/backend-client.js && node --check backend/auth-service.js && node --check backend/local-vault.js && node --check backend/profile-service.js && node --check backend/preferences-service.js && node --check backend/sync-service.js && node --check backend/cloud-sync-engine.js && node --check backend/bookmarks-service.js && node --check backend/personal-sync-service.js && node --check backend/histology-sync-service.js && node --check backend/data-service.js && node --check backend/atlas-publishing.js && node --check backend/bookmarks-ui.js && node --check backend/sync-center-ui.js && node --check backend/account-ui.js && node --check i18n/language-manager.js && node --check validation/rules.js && node --check performance.js && node --check accessibility.js && node --check script.js && node --check study.js && node --check drawing.js && node --check navigation.js && node --check dev-tools.js && node --check performance-lab.js && node --check studio/storage.js && node --check studio/studio.js && node --check service-worker.js && node --check histology/histology-menu.js && node --check histology/histology-source-provider.js && node --check histology/histology-poc.js",
+    "check:js": "node --check release-meta.js && node --check app-config.js && node --check backend-config.js && node --check models.js && node --check storage.js && node --check backend/supabase-loader.js && node --check backend/backend-client.js && node --check backend/auth-service.js && node --check backend/local-vault.js && node --check backend/profile-service.js && node --check backend/preferences-service.js && node --check backend/sync-service.js && node --check backend/cloud-sync-engine.js && node --check backend/bookmarks-service.js && node --check backend/personal-sync-service.js && node --check backend/histology-sync-service.js && node --check backend/data-service.js && node --check backend/atlas-publishing.js && node --check backend/bookmarks-ui.js && node --check backend/sync-center-ui.js && node --check backend/account-ui.js && node --check i18n/language-manager.js && node --check validation/rules.js && node --check performance.js && node --check accessibility.js && node --check script.js && node --check study.js && node --check drawing.js && node --check navigation.js && node --check dev-tools.js && node --check performance-lab.js && node --check studio/storage.js && node --check studio/zoom-visibility.js && node --check studio/studio.js && node --check service-worker.js && node --check histology/histology-menu.js && node --check histology/histology-source-provider.js && node --check histology/histology-poc.js",
     "check:models": "node tools/test_models.js",
     "check:validation": "node tools/test_validation.js",
     "check:static": "python tools/check_static.py",
     "schema:check": "python tools/migrate_schema.py --check",
     "schema:migrate": "python tools/migrate_schema.py --write",
-    "check": "npm run check:js && npm run check:python && npm run check:models && npm run check:storage && npm run check:i18n && npm run check:study && npm run check:validation && npm run check:static && npm run check:cloud-studio && npm run check:histology && npm run check:histology-hosted && npm run check:histology-pilot && npm run check:histology-pma-export && npm run check:histology-sync-runtime && npm run check:backend-runtime && npm run check:auth-runtime && npm run check:preferences-runtime && npm run check:sync-runtime && npm run check:personal-sync-runtime && npm run check:learning-sync-runtime && npm run check:backend && npm run check:auth && npm run check:preferences && npm run check:sync-foundation && npm run check:notes-bookmarks && npm run check:learning-sync && npm run check:sync-ux && npm run check:final-hardening-runtime && npm run check:final-hardening && npm run check:release-candidate && npm run schema:check && npm run validate:project && npm run performance:audit",
+    "check": "npm run check:js && npm run check:python && npm run check:models && npm run check:storage && npm run check:i18n && npm run check:study && npm run check:validation && npm run check:static && npm run check:studio-ux && npm run check:cloud-studio && npm run check:histology && npm run check:histology-hosted && npm run check:histology-pilot && npm run check:histology-pma-export && npm run check:histology-sync-runtime && npm run check:backend-runtime && npm run check:auth-runtime && npm run check:preferences-runtime && npm run check:sync-runtime && npm run check:personal-sync-runtime && npm run check:learning-sync-runtime && npm run check:backend && npm run check:auth && npm run check:preferences && npm run check:sync-foundation && npm run check:notes-bookmarks && npm run check:learning-sync && npm run check:sync-ux && npm run check:final-hardening-runtime && npm run check:final-hardening && npm run check:release-candidate && npm run schema:check && npm run validate:project && npm run performance:audit",
     "build:release": "python tools/build_release.py",
     "check:release": "python tools/check_release.py",
     "release:verify": "npm run check:backend && npm run check:auth && npm run check:preferences && npm run check:sync-foundation && npm run check:notes-bookmarks && npm run check:learning-sync && npm run check:sync-ux && npm run check:final-hardening && npm run check:release-candidate && npm run build:release && npm run check:release",
@@ -47,6 +47,7 @@
     "check:histology-pma-export": "python tools/test_histology_pma_export.py",
     "histology:export:hueso4": "python tools/histology_wsi/export_from_pma.py --slide-id hueso-4 --serve",
     "histology:plan:hueso4": "python tools/histology_wsi/export_from_pma.py --slide-id hueso-4 --plan",
-    "check:cloud-studio": "node tools/test_cloud_studio.js"
+    "check:cloud-studio": "node tools/test_cloud_studio.js",
+    "check:studio-ux": "node tools/test_studio_zoom.js"
   }
 }

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports" / "backend-foundation-audit.json"
-VERSION = "5.1.0"
+VERSION = "5.1.1"
 
 
 def main() -> int:

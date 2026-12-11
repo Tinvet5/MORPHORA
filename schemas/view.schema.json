@@ -205,6 +205,32 @@
               }
             },
             "additionalProperties": true
+          },
+          "zoomVisibility": {
+            "type": "object",
+            "required": [
+              "min"
+            ],
+            "properties": {
+              "min": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 64
+              },
+              "max": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 64
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": true

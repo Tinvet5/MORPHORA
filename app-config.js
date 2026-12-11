@@ -6,7 +6,7 @@
   const debugValue = params.get("debug") || "";
 
   root.MORPHORA_CONFIG = Object.freeze({
-    version: "5.1.0",
+    version: "5.1.1",
     assetVersion: root.MORPHORA_RELEASE?.assetVersion || "5.0.5-dev",
     schemaVersion: 2,
     userDataSchemaVersion: 2,
