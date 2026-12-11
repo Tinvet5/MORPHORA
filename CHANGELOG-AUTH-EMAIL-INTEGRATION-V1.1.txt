@@ -1,0 +1,9 @@
+MORPHORA V5.0.5 — AUTH & EMAIL V1.1
+Base: Anatomy V5.0.5 + Histology v0.8.3 Cloud Slides
+
+Added: resend signup confirmations; existing-user magic-link sign in; email-change request; account password changes; recovery callback URL intents; secure link-error UX; ES/EN messages; email logo and HTML template backups.
+Fixed: recovery flow is no longer hidden by the signed-in account profile; callback links display appropriate success/error state.
+Kept: anatomy data, histology data, Supabase public settings, R2 gateway design, local vault and sync architecture.
+Tests: npm check, npm release:verify, auth runtime and account recovery UI contract tests.
+Warning: Do not overwrite newer assets from live GitHub without merging; this historical source still uses older skull content.
+See AUTH-EMAIL-DEPLOYMENT-GUIDE.md for the required Supabase redirect URLs and production tests.
