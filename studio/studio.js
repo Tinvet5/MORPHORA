@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   await I18n.ready;
   I18n.applyDom?.();
   const Validation = window.MorphoraValidation || null;
+  const Cloud = window.MorphoraAtlasPublishing || null;
   const Storage = window.MorphoraStudioStorage || { supported: false, async putImage() { return false; }, async getImage() { return null; }, async deleteImage() { return false; } };
   const Perf = window.MorphoraPerformance || {
     profile: { id: "balanced", label: "Balanced" },
@@ -38,6 +39,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     documentStatusText: document.getElementById("documentStatusText"),
     draftStatusText: document.getElementById("draftStatusText"),
     saveDraftButton: document.getElementById("saveDraftButton"),
+    cloudStudioStatus: document.getElementById("cloudStudioStatus"),
+    cloudStudioRevision: document.getElementById("cloudStudioRevision"),
+    cloudRefreshAccess: document.getElementById("cloudRefreshAccess"),
+    cloudSaveDraft: document.getElementById("cloudSaveDraft"),
+    cloudLoadDraft: document.getElementById("cloudLoadDraft"),
+    cloudPublish: document.getElementById("cloudPublish"),
+    cloudHistorySelect: document.getElementById("cloudHistorySelect"),
+    cloudRollback: document.getElementById("cloudRollback"),
     copyJsonButton: document.getElementById("copyJsonButton"),
     exportJsonButton: document.getElementById("exportJsonButton"),
     speciesSelect: document.getElementById("speciesSelect"),
@@ -150,6 +159,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  let cloudEditor = false;
+  let cloudBusy = false;
+  let cloudDraftExists = false;
+  let cloudHistory = [];
+  let cloudOperationNonce = 0;
   let catalog = null;
   const speciesCache = new Map();
   const collectionCache = new Map();
@@ -1116,16 +1130,207 @@ document.addEventListener("DOMContentLoaded", async () => {
     elements.studioViewerState.hidden = true;
   }
 
-  async function fetchJson(path) {
-    const response = await fetch(versionedPath(path), { cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`${response.status} ${response.statusText} while loading ${path}`);
+  // Cloud Studio is opt-in publishing: the existing local autosave and export
+  // functions remain completely independent and usable without Supabase.
+  function cloudMessage(message) {
+    elements.cloudStudioStatus.textContent = message;
+  }
+
+  function refreshCloudButtons() {
+    const canAct = cloudEditor && !cloudBusy && Boolean(currentViewEntry) && !currentViewEntry?._studioLocal;
+    elements.cloudSaveDraft.disabled = !canAct;
+    elements.cloudPublish.disabled = !canAct;
+    elements.cloudLoadDraft.disabled = !canAct || !cloudDraftExists;
+    elements.cloudHistorySelect.disabled = !canAct || cloudHistory.length < 2;
+    elements.cloudRollback.disabled = !canAct || !elements.cloudHistorySelect.value;
+    const version = Cloud?.knownRevision?.(currentViewEntry?.dataPath || "");
+    elements.cloudStudioRevision.textContent = `Published revision: ${Number.isInteger(version) ? version : "—"}`;
+  }
+
+  async function refreshCloudAccess() {
+    if (!Cloud) {
+      cloudMessage("Cloud publishing module is unavailable. Local Studio remains usable.");
+      return;
+    }
+    cloudBusy = true;
+    refreshCloudButtons();
+    cloudMessage("Checking cloud editor permissions…");
+    try {
+      cloudEditor = await Cloud.isEditor();
+      cloudMessage(cloudEditor
+        ? "Authorized editor · cloud drafts and publishing enabled."
+        : "Not authorized for cloud publishing. Sign in with your approved admin account on MORPHORA, then refresh access.");
+      if (cloudEditor) await refreshCloudHistory();
+    } catch (error) {
+      cloudEditor = false;
+      cloudMessage(`Cloud publishing not ready: ${error.message}. Run the V5.1 SQL migration first.`);
+    } finally {
+      cloudBusy = false;
+      refreshCloudButtons();
+    }
+  }
+
+  async function refreshCloudHistory() {
+    cloudHistory = [];
+    cloudDraftExists = false;
+    const view = currentViewEntry;
+    const id = view?.id;
+    elements.cloudHistorySelect.replaceChildren(new Option("No cloud versions yet", ""));
+    if (!cloudEditor || !view || view._studioLocal || !Cloud) {
+      refreshCloudButtons();
+      return;
     }
     try {
-      return await response.json();
+      const [revisions, draft] = await Promise.all([
+        Cloud.revisions(view.dataPath), Cloud.readDraft(view.dataPath)
+      ]);
+      if (currentViewEntry?.id !== id) return;
+      cloudHistory = revisions;
+      cloudDraftExists = Boolean(draft);
+      const currentRevision = Cloud.knownRevision(view.dataPath) ?? 0;
+      const historyOptions = revisions.filter(item => Number(item.revision) !== Number(currentRevision));
+      elements.cloudHistorySelect.replaceChildren(new Option("Select a previous revision", ""));
+      historyOptions.forEach(item => {
+        elements.cloudHistorySelect.appendChild(new Option(`Revision ${item.revision} · ${new Date(item.published_at).toLocaleDateString()}`, String(item.revision)));
+      });
+      if (draft) cloudMessage(`Cloud draft available for ${view.buttonLabel} · not yet published.`);
     } catch (error) {
-      throw new Error(`Invalid JSON in ${path}: ${error.message}`);
+      console.warn("Cloud history unavailable", error);
+      cloudMessage(`Cloud history unavailable: ${error.message}`);
+    } finally {
+      refreshCloudButtons();
     }
+  }
+
+  function cloudPublishDocuments() {
+    if (!cloudEditor) throw new Error("Sign in with an authorized editor account.");
+    if (!workingViewData || !currentViewEntry || !sourceViewData || currentViewEntry._studioLocal)
+      throw new Error("Select an existing published view. New local views need image hosting first.");
+    if (currentImageSession()) throw new Error("Images loaded from your computer are not hosted on the cloud. Publish the image assets first.");
+    const validation = validateAndRender();
+    if (validation.errors.length) throw new Error("Fix Studio validation errors before cloud publishing.");
+    const original = sourceViewData.image || {};
+    const edited = workingViewData.image || {};
+    for (const key of ["src", "type", "fallback", "thumbnail", "width", "height"]) {
+      if (JSON.stringify(original[key] ?? null) !== JSON.stringify(edited[key] ?? null)) {
+        throw new Error(`Image ${key} changed. Cloud Publishing V5.1 supports metadata and labels, not image uploads.`);
+      }
+    }
+    const viewPath = currentViewEntry.dataPath;
+    if (!Cloud?.validPath(viewPath)) throw new Error("Invalid view source path.");
+    const viewRevision = Cloud.knownRevision(viewPath);
+    if (!Number.isInteger(viewRevision)) throw new Error("Cloud content version unknown; reload the view before publishing.");
+    const docs = [{path:viewPath, document:buildExportData(), expectedRevision:viewRevision}];
+    if (manifestDirty) {
+      if (!currentCollection?.manifestPath || !currentCollectionManifest)
+        throw new Error("No collection manifest is available to publish.");
+      if (currentCollectionManifest.views.some(view => view._studioLocal))
+        throw new Error("Collection has new local views. Finish hosting those images before publishing the collection manifest.");
+      const path = currentCollection.manifestPath;
+      const revision = Cloud.knownRevision(path);
+      if (!Number.isInteger(revision)) throw new Error("Collection revision unknown; reload collection before publishing.");
+      docs.push({path, document:sanitizeManifestForWrite(currentCollectionManifest),expectedRevision:revision});
+    }
+    return docs;
+  }
+
+  async function saveCloudDrafts({ quiet = false, documents = null } = {}) {
+    const docs = documents || cloudPublishDocuments();
+    for (const doc of docs) await Cloud.saveDraft(doc.path,doc.document,doc.expectedRevision);
+    cloudDraftExists = true;
+    if (!quiet) showToast(`${docs.length} cloud draft${docs.length === 1 ? "" : "s"} saved privately.`);
+    cloudMessage(`Cloud draft saved · ${docs.map(x=>x.path).join(" + ")}`);
+    refreshCloudButtons();
+    return docs;
+  }
+
+  async function runCloudAction(action) {
+    if (cloudBusy) return;
+    cloudBusy = true;
+    const nonce = ++cloudOperationNonce;
+    refreshCloudButtons();
+    try { await action(); }
+    catch (error) {
+      console.error("MORPHORA Cloud Studio:", error);
+      cloudMessage(`Cloud operation failed: ${error.message}`);
+      showToast(`Cloud operation failed: ${error.message}`, { duration: 6500 });
+    } finally {
+      if (nonce === cloudOperationNonce) {
+        cloudBusy = false;
+        refreshCloudButtons();
+      }
+    }
+  }
+
+  async function publishCloud() {
+    await runCloudAction(async () => {
+      const docs = cloudPublishDocuments();
+      if (!window.confirm(`Publish ${docs.length} JSON document${docs.length === 1 ? "" : "s"} live to all MORPHORA users?\n\n${docs.map(d=>d.path).join("\n")}\n\nThis does not upload new images.`)) return;
+      const viewIdAtStart = currentViewEntry.id;
+      await saveCloudDrafts({quiet:true,documents:docs});
+      if (currentViewEntry?.id !== viewIdAtStart) throw new Error("View changed during publication. Reopen the original view and retry.");
+      const published = await Cloud.publish(docs);
+      const normalized = normalizeViewData(docs[0].document,currentViewEntry);
+      sourceViewData = deepClone(normalized);
+      viewSourceCache.set(currentViewEntry.dataPath,deepClone(normalized));
+      exportedFingerprint = fingerprintView(workingViewData);
+      dirty = false;
+      manifestDirty = false;
+      clearDraft();
+      cloudDraftExists = false;
+      setDocumentStatus("saved", "Published to live MORPHORA");
+      cloudMessage(`Live publication successful · ${published.map(x=>`${x.path} v${x.revision}`).join(" · ")}`);
+      showToast("Published live! New visits now load this version from Supabase.", {duration:5000});
+      await refreshCloudHistory();
+    });
+  }
+
+  async function loadCloudDraft() {
+    await runCloudAction(async () => {
+      const path = currentViewEntry?.dataPath;
+      if (!path || !cloudEditor) throw new Error("Select an authorized view first.");
+      const result = await Cloud.readDraft(path);
+      if (!result) { cloudDraftExists = false; cloudMessage("No cloud draft for this view."); return; }
+      if (dirty && !window.confirm("Replace your current local editing changes with the saved cloud draft?")) return;
+      workingViewData = normalizeViewData(result.content, currentViewEntry);
+      selectedLabelKey = null;
+      undoStack.length = 0;
+      redoStack.length = 0;
+      setDirty(true, "Cloud draft restored · not published");
+      updateUndoRedoButtons();
+      updateDocumentUI();
+      loadViewerImage();
+      cloudMessage("Cloud draft loaded in Studio. It is not yet public.");
+    });
+  }
+
+  async function rollbackCloud() {
+    await runCloudAction(async () => {
+      const view = currentViewEntry;
+      const target = Number(elements.cloudHistorySelect.value);
+      const expected = Cloud.knownRevision(view?.dataPath);
+      if (!view || !Number.isInteger(target) || target < 1 || !Number.isInteger(expected)) throw new Error("Select a valid revision.");
+      if (!window.confirm(`Restore ${view.buttonLabel} revision ${target}? This publishes a new revision and replaces its current content for all visitors.`)) return;
+      const result = await Cloud.rollback(view.dataPath,target,expected);
+      clearDraft(view.id);
+      dirty = false;
+      viewSourceCache.delete(view.dataPath);
+      cloudMessage(`Restored revision ${target} as v${result.revision}.`);
+      await selectView(view.id,{skipGuard:true,force:true});
+      showToast(`Restored revision ${target} as published v${result.revision}.`);
+    });
+  }
+
+  async function fetchJson(path) {
+    const staticLoader = async () => {
+      const response = await fetch(versionedPath(path), { cache: "no-store" });
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText} while loading ${path}`);
+      try { return await response.json(); }
+      catch (error) { throw new Error(`Invalid JSON in ${path}: ${error.message}`); }
+    };
+    return window.MorphoraAtlasPublishing?.loadPublishedOrStatic
+      ? window.MorphoraAtlasPublishing.loadPublishedOrStatic(path, staticLoader)
+      : staticLoader();
   }
 
   function normalizeViewData(raw, entry = null) {
@@ -1388,6 +1593,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       updateUndoRedoButtons();
       updateDocumentUI();
       loadViewerImage();
+      void refreshCloudHistory();
     } catch (error) {
       console.error(error);
       setDocumentStatus("error", I18n.t("studio.viewDataLoadError"));
@@ -2781,6 +2987,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     elements.resetViewButton.addEventListener("click", () => viewer?.viewport?.goHome());
     elements.undoButton.addEventListener("click", undo);
     elements.redoButton.addEventListener("click", redo);
+    elements.cloudRefreshAccess.addEventListener("click", () => refreshCloudAccess());
+    elements.cloudSaveDraft.addEventListener("click", () => runCloudAction(() => saveCloudDrafts()));
+    elements.cloudLoadDraft.addEventListener("click", loadCloudDraft);
+    elements.cloudPublish.addEventListener("click", publishCloud);
+    elements.cloudHistorySelect.addEventListener("change", refreshCloudButtons);
+    elements.cloudRollback.addEventListener("click", rollbackCloud);
     elements.saveDraftButton.addEventListener("click", () => saveDraft());
     elements.copyJsonButton.addEventListener("click", copyJson);
     elements.exportJsonButton.addEventListener("click", exportJson);
@@ -2967,6 +3179,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         preferredCollectionId: lastContext?.collectionId,
         preferredViewId: lastContext?.viewId
       });
+      await refreshCloudAccess();
     } catch (error) {
       handleTopLevelError(error);
     }

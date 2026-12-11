@@ -530,20 +530,17 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   async function fetchJson(path, { signal } = {}) {
-    const response = await fetch(versionedPath(path), {
-      headers: { Accept: "application/json" },
-      signal
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status} while requesting ${path}.`);
-    }
-
-    try {
-      return await response.json();
-    } catch (error) {
-      throw new Error(`Invalid JSON in ${path}: ${error.message}`);
-    }
+    const staticLoader = async () => {
+      const response = await fetch(versionedPath(path), {
+        headers: { Accept: "application/json" }, signal
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status} while requesting ${path}.`);
+      try { return await response.json(); }
+      catch (error) { throw new Error(`Invalid JSON in ${path}: ${error.message}`); }
+    };
+    return window.MorphoraAtlasPublishing?.loadPublishedOrStatic
+      ? window.MorphoraAtlasPublishing.loadPublishedOrStatic(path, staticLoader)
+      : staticLoader();
   }
 
   function validateAtlasManifest(data) {

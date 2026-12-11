@@ -1,10 +1,10 @@
 {
   "product": "MORPHORA",
-  "version": "5.0.5",
+  "version": "5.1.0",
   "schemaVersion": 2,
   "userDataSchemaVersion": 2,
   "backendFoundationVersion": 1,
-  "assetVersion": "5.0.5-histology-library-v0.8.3-cloud",
+  "assetVersion": "5.1.0-cloud-studio-v1",
   "commit": "development",
   "shortCommit": "dev",
   "ref": "local",
@@ -25,5 +25,6 @@
   "notesBookmarksSync": "unverified",
   "notesBookmarksSyncVersion": 1,
   "histologyCloudSync": "local",
-  "histologyCloudSyncVersion": 1
+  "histologyCloudSyncVersion": 1,
+  "cloudPublishingVersion": 1
 }

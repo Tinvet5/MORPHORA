@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 REPORT=ROOT/'reports'/'notes-bookmarks-sync-audit.json'
-VERSION='5.0.5'
+VERSION='5.1.0'
 
 def main()->int:
     errors=[]; warnings=[]; passes=[]
@@ -37,7 +37,7 @@ def main()->int:
         if token not in script: errors.append(f'Atlas runtime missing notes/bookmark integration: {token}')
 
     index=(ROOT/'index.html').read_text(encoding='utf-8')
-    for token in ('id="bookmarkStructureInfo"','id="openBookmarks"','id="bookmarksDrawer"','backend/bookmarks-service.js?v=5.0.5','backend/personal-sync-service.js?v=5.0.5','backend/bookmarks-ui.js?v=5.0.5'):
+    for token in ('id="bookmarkStructureInfo"','id="openBookmarks"','id="bookmarksDrawer"','backend/bookmarks-service.js?v=5.1.0','backend/personal-sync-service.js?v=5.1.0','backend/bookmarks-ui.js?v=5.1.0'):
         if token not in index: errors.append(f'Public UI missing V5.0.5 integration: {token}')
     if not any('Public UI' in e for e in errors): passes.append('Users can save anatomical bookmarks and inspect them in a native MORPHORA drawer')
 

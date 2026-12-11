@@ -6,31 +6,32 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#001030">
-<script src="release-meta.js?v=5.0.5"></script>
-<script src="app-config.js?v=5.0.5"></script>
-<script src="models.js?v=5.0.5"></script>
-<script src="storage.js?v=5.0.5"></script>
-<script src="backend-config.js?v=5.0.5"></script>
-<script src="backend/supabase-loader.js?v=5.0.5"></script>
-<script src="backend/backend-client.js?v=5.0.5"></script>
-<script src="backend/auth-service.js?v=5.0.5"></script>
-<script src="backend/local-vault.js?v=5.0.5"></script>
-<script src="backend/profile-service.js?v=5.0.5"></script>
-<script src="backend/sync-service.js?v=5.0.5"></script>
-<script src="backend/cloud-sync-engine.js?v=5.0.5"></script>
-<script src="backend/data-service.js?v=5.0.5"></script>
-<script src="i18n/language-manager.js?v=5.0.5"></script>
-<script src="backend/preferences-service.js?v=5.0.5"></script>
-  <script src="validation/rules.js?v=5.0.5"></script>
+<script src="release-meta.js?v=5.1.0"></script>
+<script src="app-config.js?v=5.1.0"></script>
+<script src="models.js?v=5.1.0"></script>
+<script src="storage.js?v=5.1.0"></script>
+<script src="backend-config.js?v=5.1.0"></script>
+<script src="backend/supabase-loader.js?v=5.1.0"></script>
+<script src="backend/backend-client.js?v=5.1.0"></script>
+<script src="backend/auth-service.js?v=5.1.0"></script>
+<script src="backend/local-vault.js?v=5.1.0"></script>
+<script src="backend/profile-service.js?v=5.1.0"></script>
+<script src="backend/sync-service.js?v=5.1.0"></script>
+<script src="backend/cloud-sync-engine.js?v=5.1.0"></script>
+<script src="backend/data-service.js?v=5.1.0"></script>
+<script src="backend/atlas-publishing.js?v=5.1.0"></script>
+<script src="i18n/language-manager.js?v=5.1.0"></script>
+<script src="backend/preferences-service.js?v=5.1.0"></script>
+  <script src="validation/rules.js?v=5.1.0"></script>
   <meta name="description" content="Private MORPHORA workspace for authoring anatomical labels and exporting validated view JSON.">
-  <title>MORPHORA V5.0.5 Content Studio</title>
+  <title>MORPHORA V5.1 Cloud Publishing Studio</title>
 
-  <link rel="icon" type="image/svg+xml" href="assets/branding/morphora-icon-primary.svg?v=5.0.5">
+  <link rel="icon" type="image/svg+xml" href="assets/branding/morphora-icon-primary.svg?v=5.1.0">
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="studio/studio.css?v=5.0.5">
+  <link rel="stylesheet" href="studio/studio.css?v=5.1.0">
 
   <script>
     try {
@@ -75,6 +76,27 @@
     </div>
   </header>
 
+
+  <section class="cloud-studio-panel" aria-labelledby="cloudStudioHeading">
+    <div class="cloud-studio-overview">
+      <div><h2 id="cloudStudioHeading">Cloud Publishing · V5.1</h2>
+      <p id="cloudStudioStatus" role="status" aria-live="polite">Checking Supabase editor permissions…</p>
+      <small id="cloudStudioRevision">Published revision: —</small></div>
+      <a href="index.html#/species" class="cloud-studio-login">Sign in on MORPHORA</a>
+    </div>
+    <div class="cloud-studio-actions">
+      <button id="cloudRefreshAccess" class="secondary-button" type="button">Refresh access</button>
+      <button id="cloudSaveDraft" class="secondary-button" type="button" disabled>Save cloud draft</button>
+      <button id="cloudLoadDraft" class="secondary-button" type="button" disabled>Load cloud draft</button>
+      <button id="cloudPublish" class="primary-button" type="button" disabled>Publish live</button>
+    </div>
+    <div class="cloud-studio-history">
+      <label for="cloudHistorySelect">Previous published version</label>
+      <select id="cloudHistorySelect" aria-label="Choose a previous version" disabled><option value="">No cloud versions yet</option></select>
+      <button id="cloudRollback" class="secondary-button" type="button" disabled>Restore selected</button>
+    </div>
+    <p class="cloud-studio-note">Local autosave continues as before. Cloud drafts stay private. Publish live updates for existing JSON views (and changed collection titles); new photographs and views still require an asset-upload/deployment workflow.</p>
+  </section>
 
   <section class="studio-device-advisory" id="studioDeviceAdvisory" role="status">
     <strong>Precision workspace</strong>
@@ -493,9 +515,9 @@
 
   <div class="studio-toast" id="studioToast" role="status" aria-live="polite" hidden></div>
 
-  <script src="accessibility.js?v=5.0.5"></script>
-  <script src="performance.js?v=5.0.5"></script>
-  <script src="studio/storage.js?v=5.0.5"></script>
-  <script src="studio/studio.js?v=5.0.5"></script>
+  <script src="accessibility.js?v=5.1.0"></script>
+  <script src="performance.js?v=5.1.0"></script>
+  <script src="studio/storage.js?v=5.1.0"></script>
+  <script src="studio/studio.js?v=5.1.0"></script>
 </body>
 </html>
