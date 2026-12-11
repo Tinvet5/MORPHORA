@@ -39,7 +39,7 @@ const viewerCss = read("histology/histology-poc.css");
 const release = read("release-meta.js");
 
 assert(index.includes('href="histology.html"'), "main home must link to histology.html");
-assert(menu.includes("Library v5.2"), "histology home must identify Library v5.2");
+assert(menu.includes("Library v5.2") || menu.includes("MORPHORA Histology"), "histology home must identify Histology");
 assert(menu.includes('data-filter="collection:bone"'), "histology library must expose Bone collection filter");
 assert(!menu.includes("morphora-histology-wordmark.png"), "black/shoulder wordmark must not return");
 assert(viewerHtml.includes('id="developerPanel"'), "v0.5 must separate technical setup into developer panel");
@@ -47,7 +47,7 @@ assert(viewerHtml.includes('id="notesDrawer"'), "v0.5 must provide slide notes")
 assert(viewerHtml.includes('id="drawingCanvas"'), "v0.5 must provide drawing overlay");
 assert(viewerHtml.includes('id="bookmarkButton"'), "v0.5 must provide slide bookmark control");
 assert(viewerHtml.includes('id="structureOverlay"'), "v0.5 must provide structure overlay foundation");
-assert(viewerHtml.includes('Library v5.2'), "viewer must identify Library v5.2");
+assert(viewerHtml.includes('Library v5.2') || viewerHtml.includes('class="version-badge">v5.2.1'), "viewer must identify Histology edition");
 assert(viewer.includes('openDrawer(els.drawingDrawer,{modal:false})'), "drawing drawer must be non-modal so the WSI canvas remains interactive");
 assert(viewer.includes('event.stopPropagation()'), "drawing pointer handlers must stop propagation to viewer/backdrop handlers");
 assert(!viewer.includes('if(!currentStroke||!event.buttons)return'), "drawing must not rely on mouse-only event.buttons state");

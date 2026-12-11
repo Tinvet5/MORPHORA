@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#170c17" />
-  <title>MORPHORA Histology — Cloud Sync & Study</title>
+  <title>MORPHORA Histology — Study Workspace</title>
   <link rel="icon" type="image/svg+xml" href="assets/branding/morphora-icon-primary.svg" />
-  <link rel="stylesheet" href="histology/histology-poc.css?v=5.2" />
+  <link rel="stylesheet" href="histology/histology-poc.css?v=5.2.1" />
   <script defer src="release-meta.js?v=5.2.0"></script>
   <script defer src="app-config.js?v=5.2.0"></script>
   <script defer src="models.js?v=5.2.0"></script>
@@ -23,7 +23,8 @@
   <script defer src="histology/histology-source-provider.js?v=5.2"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.1/openseadragon.min.js"></script>
   <script defer src="histology/histology-cloud-library.js?v=5.2"></script>
-  <script defer src="histology/histology-poc.js?v=5.2"></script>
+  <script defer src="histology/histology-poc.js?v=5.2.1"></script>
+  <script defer src="histology/histology-student-ui.js?v=5.2.1"></script>
 </head>
 <body>
   <div class="histology-shell">
@@ -32,7 +33,7 @@
         <span class="module-mark" aria-hidden="true"><img src="assets/histology/morphora-histology-icon.png" alt="" /></span>
         <div>
           <span class="product-kicker" data-copy="moduleKicker">Microscopic atlas</span>
-          <strong><span data-copy="moduleName">Histology</span> <span class="version-badge">Library v5.2</span></strong>
+          <strong><span data-copy="moduleName">Histology</span> <span class="version-badge">v5.2.1</span></strong>
         </div>
       </a>
       <div class="header-actions">
@@ -46,16 +47,19 @@
     </header>
 
     <main class="histology-main">
-      <aside class="histology-sidebar" aria-label="Histology learning workspace">
+      <aside class="histology-sidebar" id="histologySidebar" aria-label="Histology learning workspace">
         <section class="sidebar-intro">
           <div class="case-badges"><span class="case-badge pathology" id="categoryBadge">Histopathology</span><span class="case-badge stain" id="stainBadge">H&amp;E</span></div>
           <p class="eyebrow" id="speciesSystemLine">Equine · Lymphatic system</p>
           <h1 id="slideTitle">Equine abscessed lymph node</h1>
           <p class="slide-subtitle" id="slideSubtitle">H&amp;E-stained digital histopathology slide</p>
-          <div class="case-quickfacts" aria-label="Specimen summary">
-            <span id="organQuickFact">Lymph node</span>
-            <span id="speciesQuickFact">Equine</span>
-          </div>
+          <details class="specimen-more" id="specimenDetails">
+            <summary><span data-ui-copy="aboutSpecimen">About this specimen</span><span aria-hidden="true">⌄</span></summary>
+            <div class="case-quickfacts" aria-label="Specimen summary">
+              <span id="organQuickFact">Lymph node</span>
+              <span id="speciesQuickFact">Equine</span>
+            </div>
+          </details>
         </section>
 
         <section class="student-connect" id="studentConnectCard">
@@ -67,7 +71,7 @@
           <button class="text-button setup-link" id="setupButton" type="button" data-copy="localSetup">Local setup</button>
         </section>
 
-        <section class="learning-section" aria-labelledby="learningActionsTitle">
+        <section class="learning-section" data-ready="false" aria-labelledby="learningActionsTitle">
           <div class="section-label-row"><div><p class="section-kicker" data-copy="learnEyebrow">Learn</p><h2 id="learningActionsTitle" data-copy="learningActions">Learning modes</h2></div><span class="tiny-chip" id="structureReadyChip">0 structures</span></div>
           <div class="learning-actions">
             <button class="learning-button" id="studyButton" type="button" disabled><span class="learning-icon" aria-hidden="true">◫</span><span><strong data-copy="study">Study</strong><small id="studyButtonStatus" data-copy="needsStructures">Needs structures</small></span></button>
@@ -85,7 +89,7 @@
           </div>
         </section>
 
-        <section class="structures-section" aria-labelledby="structuresTitle">
+        <section class="structures-section" data-ready="false" aria-labelledby="structuresTitle">
           <div class="section-label-row"><div><p class="section-kicker" data-copy="contentEyebrow">Content</p><h2 id="structuresTitle" data-copy="structures">Structures</h2></div><div class="visibility-pair"><button class="visibility-toggle is-on" id="structuresVisibilityButton" type="button" aria-pressed="true" data-copy="official">Official</button><button class="visibility-toggle is-on personal-visibility" id="personalVisibilityButton" type="button" aria-pressed="true" data-copy="mine">Mine</button></div></div>
           <div class="structure-layer-tabs" role="tablist" aria-label="Structure layers"><button class="structure-layer-tab is-active" id="officialStructuresTab" type="button" role="tab" aria-selected="true" data-layer="official"><span aria-hidden="true">✓</span><span data-copy="official">Official</span></button><button class="structure-layer-tab" id="personalStructuresTab" type="button" role="tab" aria-selected="false" data-layer="personal"><span aria-hidden="true">✎</span><span data-copy="mine">Mine</span><span class="mini-count" id="personalLayerCount">0</span></button></div>
           <label class="structure-search"><span aria-hidden="true">⌕</span><input id="structureSearch" type="search" autocomplete="off" data-placeholder="structureSearch" placeholder="Search structures…" /></label>
@@ -94,7 +98,9 @@
           </div>
         </section>
 
-        <section class="progress-section" aria-labelledby="progressTitle">
+        <section class="progress-section" data-ready="false" aria-labelledby="progressTitle">
+          <details class="progress-disclosure" id="progressDisclosure">
+          <summary data-ui-copy="myProgress">My learning progress</summary>
           <div class="section-label-row"><div><p class="section-kicker" data-copy="progressEyebrow">Progress</p><h2 id="progressTitle" data-copy="learningProgress">Learning progress</h2></div><strong id="progressValue">0%</strong></div>
           <div class="progress-track"><span id="progressBar"></span></div>
           <p class="progress-copy" id="progressCopy">0 / 0 structures studied</p>
@@ -104,17 +110,20 @@
             <div><span data-copy="quizAccuracy">Quiz</span><strong id="quizAccuracyValue">—</strong></div>
             <div><span data-copy="locateAccuracy">Locate</span><strong id="locateAccuracyValue">—</strong></div>
           </div>
+          </details>
         </section>
       </aside>
 
       <section class="viewer-column">
         <div class="viewer-topbar">
-          <div class="viewer-title-wrap"><span class="live-indicator"><span></span>WSI</span><strong id="viewerSlideName">Digital slide</strong></div>
+          <button class="workspace-view-button" id="viewerSidebarToggle" type="button" aria-controls="histologySidebar" aria-expanded="true" title="Toggle study panel"><span aria-hidden="true">☰</span><span data-ui-copy="panel">Panel</span></button>
+          <div class="viewer-title-wrap"><strong id="viewerSlideName">Digital slide</strong></div>
           <div class="viewer-readouts" aria-live="polite">
             <span><small data-copy="magnification">Magnification</small><strong id="magnificationReadout">—</strong></span>
             <span><small data-copy="resolution">Resolution</small><strong id="resolutionReadout">—</strong></span>
             <span><small data-copy="position">Position</small><strong id="positionReadout">—</strong></span>
           </div>
+          <button class="workspace-view-button focus-mode-button" id="viewerFocusButton" type="button" aria-pressed="false" title="Focus on slide"><span aria-hidden="true">⤢</span><span data-ui-copy="focusMode">Focus</span></button>
         </div>
 
         <div class="viewer-stage" id="viewerStage">
@@ -167,6 +176,11 @@
           <div class="toolbar-group"><button type="button" id="zoomOutButton" title="Zoom out" aria-label="Zoom out">−</button><button type="button" id="homeButton" title="Reset view" data-copy="overview">Overview</button><button type="button" id="zoomInButton" title="Zoom in" aria-label="Zoom in">+</button></div>
           <div class="toolbar-separator" aria-hidden="true"></div>
           <button class="toolbar-toggle is-on" type="button" id="toolbarStructuresButton" aria-pressed="true"><span data-copy="structures">Structures</span><span class="count-pill" id="structureCountBadge">0</span></button>
+          <div class="viewer-quick-actions" role="group" aria-label="Personal study tools">
+            <button type="button" id="quickNotesButton" aria-label="Notes" title="Notes"><span aria-hidden="true">▤</span><span data-ui-copy="notes">Notes</span></button>
+            <button type="button" id="quickDrawButton" aria-label="Draw" title="Draw"><span aria-hidden="true">✎</span><span data-ui-copy="draw">Draw</span></button>
+            <button type="button" id="quickLabelsButton" aria-label="My labels" title="My labels"><span aria-hidden="true">◉</span><span data-ui-copy="myLabels">My labels</span></button>
+          </div>
           <div class="toolbar-spacer"></div>
           <span class="toolbar-note" id="toolbarNote">Whole-slide image</span>
           <button class="fullscreen-button" type="button" id="fullscreenButton" data-copy="fullscreen">Fullscreen</button>

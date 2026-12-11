@@ -109,3 +109,111 @@ body.learning-active .structures-section{position:relative;filter:blur(3px);opac
 /* Histology Library v0.8.2 — PMA export pipeline */
 .pma-export-card{border-color:color-mix(in srgb,var(--pink) 34%,var(--border));background:linear-gradient(145deg,color-mix(in srgb,var(--pink-soft) 82%,transparent),color-mix(in srgb,var(--purple-soft) 58%,transparent))}
 .pma-export-command{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;user-select:text}
+
+
+/* ==============================================================
+   MORPHORA V5.2.1 | Student-first Histology workspace
+   Non-destructive layer: legacy viewer, drawings, tools, and data remain.
+   ============================================================= */
+.histology-header{background:color-mix(in srgb,var(--surface) 96%,transparent)}
+.histology-main{grid-template-columns:292px minmax(0,1fr)}
+.histology-sidebar{padding:19px 17px 24px;background:var(--surface)}
+.sidebar-intro{padding-bottom:3px}
+.sidebar-intro h1{font-size:clamp(19px,1.7vw,24px);line-height:1.2;letter-spacing:-.025em}
+.slide-subtitle{font-size:10px;line-height:1.6}
+.case-badges{gap:5px}
+.case-badge{min-height:23px;font-size:8px;letter-spacing:.035em;text-transform:none}
+.student-connect{box-shadow:none;margin:15px 0 6px}
+.student-connect:not([hidden]){border-color:var(--border-strong)}
+.learning-section,.tools-section,.structures-section,.progress-section{margin-top:15px;padding-top:15px}
+.learning-section[data-ready="false"],.structures-section[data-ready="false"],.progress-section[data-ready="false"]{display:none}
+.section-label-row h2{font-size:12px;letter-spacing:0}
+.student-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.tool-button{min-width:0;min-height:55px}
+.tool-button strong{font-size:10px}
+.tool-button small{display:none}
+.specimen-more{margin-top:10px}
+.specimen-more summary,.progress-disclosure summary{display:flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--muted);font-size:10px;font-weight:800}
+.specimen-more summary::-webkit-details-marker,.progress-disclosure summary::-webkit-details-marker{display:none}
+.specimen-more summary span:last-child{margin-left:auto;color:var(--pink);transition:transform .18s}
+.specimen-more[open] summary span:last-child{transform:rotate(180deg)}
+.specimen-more .case-quickfacts{padding-top:8px}
+.progress-disclosure summary{padding:2px 0 4px}
+.progress-disclosure .section-label-row{margin-top:10px}
+.progress-disclosure .section-label-row h2{display:none}
+.viewer-column{grid-template-rows:54px minmax(0,1fr) 52px}
+.viewer-topbar{gap:10px;padding:0 13px}
+.viewer-title-wrap{flex:1 1 auto;min-width:0}
+.viewer-title-wrap strong{font-size:12px}
+.viewer-readouts{margin-left:auto;gap:9px}
+.viewer-readouts span:nth-child(n+2){display:none}
+.viewer-readouts strong{font-size:10px}
+.viewer-readouts small{font-size:7px}
+.viewer-toolbar{gap:6px;padding:0 10px}
+.toolbar-note{display:none}
+/* Technical connection state remains available for errors and developer inspection. */
+.connection-pill{display:none}
+.connection-pill[data-state="error"]{display:inline-flex}
+.cloud-sync-pill{width:35px;min-width:35px;padding:0;justify-content:center;overflow:hidden}
+.cloud-sync-pill #histologyCloudText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.developer-button,.setup-link,#errorSetupButton{display:none}
+body.histo-developer .developer-button{display:inline-grid}
+body.histo-developer .setup-link{display:inline-flex}
+body.histo-developer #errorSetupButton{display:inline-flex}
+.workspace-view-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:33px;padding:0 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface-2);color:var(--muted);cursor:pointer;font:inherit;font-size:10px;font-weight:800;white-space:nowrap}
+.workspace-view-button:hover,.workspace-view-button[aria-pressed="true"]{border-color:var(--border-strong);color:var(--pink);background:var(--pink-soft)}
+.workspace-view-button>span:first-child{font-size:15px;line-height:1}
+.focus-mode-button{margin-left:5px;color:var(--text)}
+/* Deliberate width change: OpenSeadragon reads new stage size on window resize. */
+body.histo-panel-collapsed .histology-main{grid-template-columns:0 minmax(0,1fr)}
+body.histo-panel-collapsed .histology-sidebar{visibility:hidden;overflow:hidden;padding:0;border:0}
+body.histo-focus .histology-shell{grid-template-rows:minmax(0,1fr)}
+body.histo-focus .histology-header{display:none}
+body.histo-focus .histology-main{grid-template-columns:0 minmax(0,1fr)}
+body.histo-focus .histology-sidebar{visibility:hidden;overflow:hidden;padding:0;border:0}
+body.histo-focus .viewer-column{grid-template-rows:48px minmax(0,1fr) 46px}
+body.histo-focus .viewer-topbar{background:var(--bg-deep)}
+body.histo-focus #viewerSidebarToggle{display:none}
+body.histo-focus .focus-mode-button{background:var(--pink-soft);color:var(--pink);border-color:var(--border-strong)}
+body.histo-focus .toolbar-toggle,.histology-sidebar[data-ready="false"]{border-color:var(--border)}
+@media(max-width:1050px){.histology-main{grid-template-columns:264px minmax(0,1fr)}.histology-sidebar{padding:14px}.student-tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-button{display:grid;grid-template-columns:1fr;justify-items:start;gap:3px}.tool-button>span:first-child{font-size:14px}}
+@media(max-width:820px){
+  .histology-main{grid-template-columns:1fr;display:flex;flex-direction:column;height:auto}
+  .histology-sidebar{order:0;padding:12px 14px;max-height:none}
+  .viewer-column{order:1;min-height:70dvh;grid-template-rows:48px minmax(60dvh,1fr) auto}
+  .histology-main .histology-sidebar{flex-shrink:0}
+  body.histo-panel-collapsed .histology-sidebar{display:none}
+  body.histo-panel-collapsed .histology-main{display:flex;grid-template-columns:1fr}
+  .viewer-readouts span{display:none}
+  .viewer-title-wrap strong{font-size:11px}
+  body.histo-focus{overflow:hidden}
+  body.histo-focus .histology-shell{height:100dvh;max-height:100dvh;min-height:100dvh;overflow:hidden}
+  body.histo-focus .histology-main{height:100%;overflow:hidden}
+  body.histo-focus .viewer-column{height:100%;min-height:0;grid-template-rows:44px minmax(0,1fr) auto}
+  body.histo-focus .viewer-toolbar{flex-wrap:wrap;min-height:50px}
+  .tool-button{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+  .histology-header{padding:0 8px;gap:5px}
+  .histology-product-lockup strong{font-size:12px}
+  .header-actions{gap:5px}
+  .cloud-sync-pill{min-width:30px;width:30px}
+  .viewer-topbar{padding:0 7px;gap:5px}
+  .workspace-view-button{min-height:32px;padding:0 8px;font-size:9px}
+  .workspace-view-button>span:last-child{display:none}
+  .viewer-title-wrap{flex:1}
+  .viewer-toolbar{padding:7px;gap:5px}
+  .student-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tool-button{min-height:50px;grid-template-columns:24px 1fr;align-items:center}
+  .tool-button small{display:none}
+}
+@media(prefers-reduced-motion:reduce){.specimen-more summary span:last-child{transition:none}}
+
+/* Quick-access study tools remain usable when the sidebar is hidden. */
+.viewer-quick-actions{display:flex;align-items:center;gap:4px;padding-left:4px;border-left:1px solid var(--border)}
+.viewer-quick-actions button{min-height:32px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:0 9px;background:var(--surface-2);color:var(--text);cursor:pointer;font-size:10px;font-weight:750}
+.viewer-quick-actions button span:first-child{color:var(--pink);font-size:13px}
+.viewer-quick-actions button:hover{border-color:var(--border-strong);background:var(--pink-soft)}
+body:not(.histo-focus):not(.histo-panel-collapsed) .viewer-quick-actions{display:none}
+@media(max-width:1050px){.viewer-quick-actions button{padding:0 7px}.viewer-quick-actions button span:last-child{display:none}}
+@media(max-width:520px){.viewer-quick-actions{gap:3px}.viewer-quick-actions button{min-height:31px;padding:0 6px}.viewer-toolbar .toolbar-separator{display:none}}
