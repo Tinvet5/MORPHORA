@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" data-theme="dark" data-module="histology">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>MORPHORA · Histology Library Manager</title>
+<link rel="icon" href="assets/branding/morphora-icon-primary.svg" type="image/svg+xml">
+<link rel="stylesheet" href="histology/histology-manager.css?v=5.2">
+<script defer src="backend-config.js?v=5.1.1"></script>
+<script defer src="backend/supabase-loader.js?v=5.1.1"></script>
+<script defer src="backend/backend-client.js?v=5.1.1"></script>
+<script defer src="backend/auth-service.js?v=5.1.1"></script>
+<script defer src="histology/histology-source-provider.js?v=5.2"></script>
+<script defer src="histology/histology-cloud-library.js?v=5.2"></script>
+<script defer src="histology/histology-manager.js?v=5.2"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="histology.html"><img src="assets/histology/morphora-histology-icon.png" alt=""><span>MORPHORA<small>HISTOLOGY · LIBRARY MANAGER</small></span></a><div class="header-actions"><a href="histology.html">← Biblioteca / Library</a><a href="index.html">MORPHORA</a></div></header>
+<main>
+<section class="intro"><div><p class="eyebrow">V5.2 · CLOUD LIBRARY</p><h1>Histology Library Manager</h1><p>Curated slide metadata, private R2 validation, draft publishing and revision history. Edits do not publish until approved.</p></div><span class="status" id="accessStatus" role="status">Checking Supabase permissions…</span></section>
+<div id="accessError" class="notice" hidden><p>Editor access is required. Sign in using an authorized MORPHORA account, then reload this page.</p><a href="index.html">Sign in to MORPHORA</a></div>
+<div id="managerWorkspace" class="workspace" hidden>
+  <aside class="library-panel panel"><div class="panel-header"><h2>Slides / Láminas</h2><button id="newSlide" class="primary" type="button">+ New slide</button></div><p class="subtle">Six original manifests are shown locally. Cloud-published slides override them.</p><div id="slideList" class="slide-list"></div><button id="refreshList" class="wide" type="button">↻ Refresh library</button></aside>
+  <section class="editor-panel panel"><div class="panel-header"><div><p class="eyebrow">MANIFEST &amp; CATALOG</p><h2 id="selectedSlideHeading">Select a slide</h2></div><span class="revision" id="revisionStatus">Revision 0</span></div>
+   <p class="subtle">Only descriptive metadata is edited here. Upload the complete DZI folder to private R2 separately.</p>
+   <div class="fields">
+    <label>Slide ID / Identificador<input id="slideId" placeholder="hueso-6" autocomplete="off" pattern="[a-z0-9-]+"></label>
+    <label>Collection / Colección<input id="collection" placeholder="bone"></label>
+    <label>Category / Categoría<select id="category"><option value="unclassified">Unclassified</option><option value="normal">Normal histology</option><option value="histopathology">Histopathology</option></select></label>
+    <label>Image preview style<select id="preview"><option value="bone">Bone</option><option value="pathology">Pathology</option><option value="histology">Histology</option></select></label>
+    <label>Title — Español<input id="titleEs"></label><label>Title — English<input id="titleEn"></label>
+    <label>Subtitle — Español<input id="subtitleEs"></label><label>Subtitle — English<input id="subtitleEn"></label>
+    <label>Species — Español<input id="speciesEs" placeholder="Por confirmar"></label><label>Species — English<input id="speciesEn" placeholder="To be confirmed"></label>
+    <label>System — Español<input id="systemEs" placeholder="Tejido óseo"></label><label>System — English<input id="systemEn" placeholder="Bone tissue"></label>
+    <label>Organ — Español<input id="organEs" placeholder="Hueso"></label><label>Organ — English<input id="organEn" placeholder="Bone"></label>
+    <label>Stain — Español<input id="stainEs" placeholder="Tinción por confirmar"></label><label>Stain — English<input id="stainEn" placeholder="Stain pending"></label>
+    <label>Micrometres / pixel<input id="mpp" type="number" min="0" step="0.000001"></label><label>Nominal magnification ×<input id="magnification" type="number" min="1" max="200" step="1"></label>
+    <label>DZI width (px)<input id="width" type="number" min="1" step="1"></label><label>DZI height (px)<input id="height" type="number" min="1" step="1"></label>
+    <label>Tile size (px)<input id="tileSize" type="number" min="64" step="1"></label><label>Slide identification<select id="identification"><option value="pending">Pending</option><option value="partial">Partial</option><option value="confirmed">Confirmed</option></select></label>
+   </div>
+   <div class="r2-box"><div><p class="eyebrow">PRIVATE R2 SOURCE</p><p class="subtle">Expected bucket path</p><code id="r2Path">—</code><p class="subtle">Student descriptor (authentication required)</p><code id="r2Url">—</code></div><p class="subtle">Check the existing slide folder for <code>slide.dzi</code> and <code>slide_files/</code>. A slide must pass descriptor and tile checks before publication.</p><button id="verifySlide" type="button">◉ Verify R2 descriptor and tiles</button><span id="verifyStatus" role="status" class="verify-status">Not verified in this session.</span></div>
+   <div class="actions"><button id="saveDraft" type="button">Save cloud draft</button><button id="loadDraft" type="button">Load cloud draft</button><button id="publish" class="primary" type="button" disabled>Publish LIVE</button></div>
+   <div class="history"><label>Prior publication<select id="revisionSelect"><option value="">Choose a revision</option></select></label><button id="rollback" type="button" disabled>Restore as new revision</button></div>
+   <p id="feedback" class="feedback" aria-live="polite">Select a slide to begin. No changes have been saved.</p>
+  </section>
+</div>
+</main>
+</body></html>

@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports" / "v5-final-hardening-audit.json"
-VERSION = "5.1.1"
+VERSION = "5.2.0"
 
 
 def read(rel: str) -> str:
@@ -67,9 +67,9 @@ def main() -> int:
         passes.append("Cloud sync starts only after local principal restoration and ignores vault-originated hydration events")
 
     index = read("index.html")
-    auth_pos = index.find("backend/auth-service.js?v=5.1.1")
-    vault_pos = index.find("backend/local-vault.js?v=5.1.1")
-    personal_pos = index.find("backend/personal-sync-service.js?v=5.1.1")
+    auth_pos = index.find("backend/auth-service.js?v=5.2.0")
+    vault_pos = index.find("backend/local-vault.js?v=5.2.0")
+    personal_pos = index.find("backend/personal-sync-service.js?v=5.2.0")
     if min(auth_pos, vault_pos, personal_pos) < 0 or not (auth_pos < vault_pos < personal_pos):
         errors.append("index.html must load auth-service → local-vault → personal-sync-service in deterministic order")
     for token in ('id="deviceProtectionState"', 'id="deviceProtectionCreate"', 'id="deviceProtectionRestore"'):
@@ -118,7 +118,7 @@ def main() -> int:
     # V5.1 intentionally grants anonymous SELECT on PUBLIC published atlas JSON.
     # Drafts, revisions, editor membership and publishing RPCs remain restricted.
     public_grants = re.findall(r"\bgrant\b[^;]*\bto\s+anon\b[^;]*;", lowered, flags=re.S)
-    if any("select on public.morphora_atlas_published" not in grant for grant in public_grants):
+    if any(not any(f"select on public.{table}" in grant for table in ("morphora_atlas_published", "morphora_histology_published")) for grant in public_grants):
         errors.append("Database migrations grant private application-table privileges to anon")
     if not any("Database" in item for item in errors):
         passes.append("Supabase migrations retain forced RLS and authenticated-user ownership policies")

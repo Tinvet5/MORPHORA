@@ -31,6 +31,7 @@ RUNTIME_FILES = (
     "performance-lab.html",
     "histology.html",
     "histology-poc.html",
+    "histology-manager.html",
     "style.css",
     "design-system.css",
     "dev-tools.css",

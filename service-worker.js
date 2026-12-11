@@ -3,7 +3,7 @@
 // V5.0.5 final hardening — cache-coherent runtime with route-aware offline recovery
 
 importScripts("./release-meta.js", "./app-config.js");
-const VERSION = self.MORPHORA_CONFIG?.version || "5.1.1";
+const VERSION = self.MORPHORA_CONFIG?.version || "5.2.0";
 const ASSET_VERSION = self.MORPHORA_CONFIG?.assetVersion || self.MORPHORA_RELEASE?.assetVersion || `${VERSION}-dev`;
 const CACHE_TOKEN = String(ASSET_VERSION).replace(/[^a-zA-Z0-9._-]/g, "-");
 const SHELL_CACHE = `morphora-shell-${CACHE_TOKEN}`;
@@ -22,11 +22,15 @@ const APP_SHELL = [
   "./performance-lab.html",
   "./histology.html",
   "./histology-poc.html",
+  "./histology-manager.html",
   "./histology/histology-menu.css",
   "./histology/histology-menu.js",
   "./histology/histology-poc.css",
   "./histology/histology-poc.js",
   "./histology/histology-source-provider.js",
+  "./histology/histology-cloud-library.js",
+  "./histology/histology-manager.js",
+  "./histology/histology-manager.css",
   "./assets/histology/histology-hero-clean.webp",
   "./assets/histology/morphora-histology-icon.png",
   "./histology/catalog.json",
@@ -209,7 +213,7 @@ async function offlineNavigationFallback(request) {
   const cache = await caches.open(SHELL_CACHE);
   const url = new URL(request.url);
   const file = url.pathname.split("/").filter(Boolean).at(-1) || "index.html";
-  const allowed = new Set(["index.html", "studio.html", "dev-tools.html", "performance-lab.html", "histology.html", "histology-poc.html"]);
+  const allowed = new Set(["index.html", "studio.html", "dev-tools.html", "performance-lab.html", "histology.html", "histology-poc.html", "histology-manager.html"]);
   const target = allowed.has(file) ? file : "index.html";
   const scopedUrl = new URL(`./${target}`, self.registration.scope).href;
   return (await cache.match(scopedUrl, { ignoreSearch: true })) || (await cache.match("./index.html", { ignoreSearch: true })) || Response.error();

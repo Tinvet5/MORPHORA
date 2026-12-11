@@ -39,7 +39,7 @@ const viewerCss = read("histology/histology-poc.css");
 const release = read("release-meta.js");
 
 assert(index.includes('href="histology.html"'), "main home must link to histology.html");
-assert(menu.includes("Library v0.8.3"), "histology home must identify Library v0.8.3");
+assert(menu.includes("Library v5.2"), "histology home must identify Library v5.2");
 assert(menu.includes('data-filter="collection:bone"'), "histology library must expose Bone collection filter");
 assert(!menu.includes("morphora-histology-wordmark.png"), "black/shoulder wordmark must not return");
 assert(viewerHtml.includes('id="developerPanel"'), "v0.5 must separate technical setup into developer panel");
@@ -47,7 +47,7 @@ assert(viewerHtml.includes('id="notesDrawer"'), "v0.5 must provide slide notes")
 assert(viewerHtml.includes('id="drawingCanvas"'), "v0.5 must provide drawing overlay");
 assert(viewerHtml.includes('id="bookmarkButton"'), "v0.5 must provide slide bookmark control");
 assert(viewerHtml.includes('id="structureOverlay"'), "v0.5 must provide structure overlay foundation");
-assert(viewerHtml.includes('Library v0.8.3'), "viewer must identify Library v0.8.3");
+assert(viewerHtml.includes('Library v5.2'), "viewer must identify Library v5.2");
 assert(viewer.includes('openDrawer(els.drawingDrawer,{modal:false})'), "drawing drawer must be non-modal so the WSI canvas remains interactive");
 assert(viewer.includes('event.stopPropagation()'), "drawing pointer handlers must stop propagation to viewer/backdrop handlers");
 assert(!viewer.includes('if(!currentStroke||!event.buttons)return'), "drawing must not rely on mouse-only event.buttons state");
@@ -64,7 +64,7 @@ assert(viewer.includes('saveNotes'), "notes persistence missing");
 assert(viewer.includes('toggleBookmark'), "bookmark persistence missing");
 assert(viewerCss.includes('.developer-panel'), "developer panel styles missing");
 assert(viewerCss.includes('.drawing-overlay'), "drawing overlay styles missing");
-assert(release.includes('5.1.1-studio-ux'), "release must use the V5.1 cache token without changing Histology v0.8.3");
+assert(release.includes('5.2.0-histology-cloud'), "release must use V5.2 cache token");
 
 assert(viewerHtml.includes('id="structureEditorDrawer"'), "v0.5 must provide structure editor drawer");
 assert(viewerHtml.includes('id="studioAddPointButton"'), "v0.5 must provide point authoring control");
@@ -157,8 +157,8 @@ assert(fs.existsSync(path.join(root, "tools/histology_wsi/check_hosted_url.py"))
 assert(fs.existsSync(path.join(root, "hosted-slides/.gitignore")), "v0.8.1 must guard generated WSI tiles from accidental Git commits");
 assert(viewer.includes("hostedAuthorizationHeaders") && viewer.includes("setAjaxHeaders"), "v0.8.3 must authenticate private hosted tile requests");
 assert(viewerHtml.includes("openseadragon/4.1.1/"), "v0.8.3 hosted AJAX navigator patch requires OSD 4.1.1");
-assert(read("histology/slides/hueso-4.json").includes("/demo/slides/hueso-4/slide.dzi"), "v0.8.3 must register Hueso-4 online descriptor");
-assert(read("histology/slides/hueso-1.json").includes("/demo/slides/hueso-1/slide.dzi"), "v0.8.3 must register Hueso-1 online descriptor");
+assert(read("histology/slides/hueso-4.json").includes("/slides/hueso-4/slide.dzi"), "v0.8.3 must register Hueso-4 online descriptor");
+assert(read("histology/slides/hueso-1.json").includes("/slides/hueso-1/slide.dzi"), "v0.8.3 must register Hueso-1 online descriptor");
 
 
 // v0.8.2 PMA → DZI ingestion invariants
@@ -170,7 +170,7 @@ assert(fs.existsSync(path.join(root, "tools/histology_wsi/plan_hueso4_pma_export
 assert(fs.existsSync(path.join(root, "tools/histology_wsi/export_hueso4_from_pma.cmd")), "v0.8.2 Hueso-4 PMA export helper missing");
 
 if (failures.length) {
-  console.error("Histology Library v0.8.3 checks failed:\n- " + failures.join("\n- "));
+  console.error("Histology Library v5.2 checks failed:\n- " + failures.join("\n- "));
   process.exit(1);
 }
-console.log(`Histology Library v0.8.3 checks passed (${catalog.slides.length} slides + student workspace).`);
+console.log(`Histology Library v5.2 checks passed (${catalog.slides.length} slides + student workspace).`);

@@ -4,7 +4,7 @@
   const root = typeof window !== "undefined" ? window : self;
   root.MORPHORA_RELEASE = Object.freeze({
     product: "MORPHORA",
-    version: "5.1.1",
+    version: "5.2.0",
     schemaVersion: 2,
     userDataSchemaVersion: 2,
     backendFoundationVersion: 1,
@@ -16,7 +16,7 @@
     syncUXVersion: 1,
     finalHardeningVersion: 1,
     histologyCloudSyncVersion: 1,
-    assetVersion: "5.1.1-studio-ux",
+    assetVersion: "5.2.0-histology-cloud",
     commit: "development",
     shortCommit: "dev",
     ref: "local",

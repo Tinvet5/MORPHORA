@@ -96,7 +96,7 @@
     article.dataset.collection = slide.collection || "general";
     article.dataset.category = slide.category || "unclassified";
     article.innerHTML = `
-      <div class="slide-preview" data-preview="${slide.preview || "histology"}" aria-hidden="true">
+      <div class="slide-preview" data-preview="histology" aria-hidden="true">
         <div class="preview-topline"><span class="category-badge"></span><span class="stain-badge"></span></div>
         <div class="preview-scale">20 µm</div>
       </div>
@@ -107,6 +107,7 @@
         <div class="slide-meta"><span class="meta-organ"></span><span class="meta-system"></span><span class="meta-mag"></span></div>
         <div class="slide-card-actions"><span class="slide-resolution"></span><a class="open-slide"></a></div>
       </div>`;
+    article.querySelector(".slide-preview").dataset.preview = ["bone","pathology","histology"].includes(slide.preview) ? slide.preview : "histology";
     article.querySelector(".category-badge").textContent = text(slide.categoryLabel);
     article.querySelector(".stain-badge").textContent = text(slide.stainLabel);
     article.querySelector(".slide-overline").textContent = slide.identificationStatus === "pending" ? tr("pending") : text(slide.speciesLabel);
@@ -118,25 +119,18 @@
     article.querySelector(".slide-resolution").textContent = `${Number(slide.micrometresPerPixel).toFixed(6)} ${tr("resolution")}`;
     const link = article.querySelector(".open-slide");
     const publicSite = ['morphora.cl','www.morphora.cl'].includes(location.hostname);
-    const demoExpired = Date.now() >= Date.parse('2026-10-17T03:00:00Z');
-    if(['hueso-1','hueso-4'].includes(slide.id) && !(publicSite && demoExpired)){
-      link.href = slide.viewerHref;
-      link.innerHTML = `<span>${language === 'es' ? 'Demo online · Sin registro' : 'Online demo · No sign-in'}</span><span aria-hidden="true">→</span>`;
+    // Only confirmed cloud-ready slides can be opened publicly. The original
+    // Hueso-1/Hueso-4 pilot remains usable through the authenticated gateway.
+    if (slide.cloudReady || (!publicSite && !slide.cloudUnavailable)) {
+      link.href = `histology-poc.html?slide=${encodeURIComponent(slide.id)}`;
+      link.innerHTML = `<span>${tr('open')}</span><span aria-hidden="true">→</span>`;
       link.setAttribute('aria-label', `${tr('open')}: ${text(slide.title)}`);
     } else {
-      // The remaining WSIs still require the local PMA.start source and must
-      // not be advertised as cloud-hosted on morphora.cl.
-      if (publicSite) {
-        link.removeAttribute('href');
-        link.setAttribute('aria-disabled','true');
-        link.style.opacity = '0.56';
-        link.style.cursor = 'not-allowed';
-        link.textContent = language === 'es' ? 'Próximamente online' : 'Cloud version coming soon';
-      } else {
-        link.href = slide.viewerHref;
-        link.innerHTML = `<span>${tr('open')}</span><span aria-hidden='true'>→</span>`;
-        link.setAttribute('aria-label', `${tr('open')}: ${text(slide.title)}`);
-      }
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled','true');
+      link.style.opacity = '0.56';
+      link.style.cursor = 'not-allowed';
+      link.textContent = language === 'es' ? 'Próximamente online' : 'Cloud version coming soon';
     }
     return article;
   }
@@ -209,6 +203,22 @@
       const response = await fetch(CATALOG_URL, { cache: "no-store" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       catalog = await response.json();
+      const publicSite=['morphora.cl','www.morphora.cl'].includes(location.hostname);
+      // Static metadata is only a fallback. Live publication does not require
+      // GitHub deployments, and unfinished/local-only slides stay unavailable.
+      catalog.slides = (catalog.slides || []).map(s=>({...s,cloudReady:['hueso-1','hueso-4'].includes(s.id)}));
+      try {
+        const cloudRows = await Promise.race([
+          window.MorphoraHistologyLibrary?.listPublished?.() || Promise.resolve([]),
+          new Promise((_,reject)=>setTimeout(()=>reject(Error('Cloud lookup timeout')),4500))
+        ]);
+        const index=new Map(catalog.slides.map(s=>[s.id,s]));
+        for(const row of cloudRows || []) {
+          if (!window.MorphoraHistologyLibrary?.validId?.(row.id) || !row.document?.catalog) continue;
+          index.set(row.id,{...row.document.catalog,cloudReady:true});
+        }
+        catalog.slides=[...index.values()];
+      } catch (err) { console.warn('Using bundled Histology catalog',err); }
       render();
     } catch (error) {
       els.grid.innerHTML = `<div class="loading-card">${language === "es" ? "No se pudo cargar la biblioteca de histología." : "The histology library could not be loaded."}</div>`;

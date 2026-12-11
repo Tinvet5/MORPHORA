@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports" / "profile-preferences-audit.json"
-VERSION = "5.1.1"
+VERSION = "5.2.0"
 
 
 def main() -> int:
@@ -31,7 +31,7 @@ def main() -> int:
     if not any('Theme preference' in e for e in errors): passes.append('Theme controller supports system/light/dark preferences and emits sync-safe changes')
 
     index=(ROOT/'index.html').read_text(encoding='utf-8')
-    for token in ('backend/preferences-service.js?v=5.1.1','id="accountProfileForm"','id="accountPreferencesForm"','id="accountPreferenceLanguage"','id="accountPreferenceTheme"','id="accountMemberSince"','id="accountProvider"'):
+    for token in ('backend/preferences-service.js?v=5.2.0','id="accountProfileForm"','id="accountPreferencesForm"','id="accountPreferenceLanguage"','id="accountPreferenceTheme"','id="accountMemberSince"','id="accountProvider"'):
         if token not in index: errors.append(f'Account profile/preferences UI missing: {token}')
     css=(ROOT/'style.css').read_text(encoding='utf-8')
     for token in ('.account-settings-section','.account-sync-pill','.account-settings-grid','.account-metadata-list'):

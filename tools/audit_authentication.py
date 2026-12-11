@@ -3,7 +3,7 @@
 from __future__ import annotations
 import json,re
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[1]; REPORT=ROOT/'reports'/'authentication-audit.json'; VERSION='5.1.1'
+ROOT=Path(__file__).resolve().parents[1]; REPORT=ROOT/'reports'/'authentication-audit.json'; VERSION='5.2.0'
 def main():
     errors=[]; warnings=[]; passes=[]
     package=json.loads((ROOT/'package.json').read_text())
@@ -17,7 +17,7 @@ def main():
     if not ui.is_file(): errors.append('backend/account-ui.js is missing')
     for token in ['id="accountToggle"','id="accountDialog"','id="accountSignInForm"','id="accountSignUpForm"','id="accountResetForm"','id="accountRecoveryForm"']:
         if token not in index: errors.append(f'Account interface missing {token}')
-    if 'backend/account-ui.js?v=5.1.1' not in index: errors.append('index.html does not load versioned account UI runtime')
+    if 'backend/account-ui.js?v=5.2.0' not in index: errors.append('index.html does not load versioned account UI runtime')
     if '.account-dialog' not in css or '.header-account-button' not in css: errors.append('Account UI styling is missing')
     if not any('Account interface' in e for e in errors): passes.append('Header account entry and accessible authentication dialog are present')
     config=(ROOT/'backend-config.js').read_text()

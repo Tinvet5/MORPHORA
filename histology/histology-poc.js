@@ -4,6 +4,7 @@
   const params = new URLSearchParams(location.search);
   const requestedSlide = /^[a-zA-Z0-9._-]+$/.test(params.get("slide") || "") ? params.get("slide") : "48515-2";
   const MANIFEST_URL = `histology/slides/${requestedSlide}.json`;
+  const PUBLIC_SITE = ["morphora.cl","www.morphora.cl"].includes(location.hostname);
   const SETTINGS_PREFIX = "morphora:histology-viewer:v0.5:";
   const STUDIO_PREFIX = "morphora:histology-studio:v1:";
   const WORKSPACE_PREFIX = "morphora:histology-workspace:v1:";
@@ -159,14 +160,16 @@
   }
   function loadSettings() {
     const delivery=manifestDelivery();
-    const defaults = { mode:delivery.mode, hostedDescriptorUrl:delivery.hostedDescriptorUrl, serverUrl:normalizeServerUrl(manifest.source.serverUrl), slidePath:manifest.source.slidePath, sessionId:manifest.source.sessionId || "SDK.Python" };
+    const defaults={mode:delivery.mode,hostedDescriptorUrl:delivery.hostedDescriptorUrl,
+      serverUrl:normalizeServerUrl(manifest.source?.serverUrl||"http://127.0.0.1:54001/"),
+      slidePath:manifest.source?.slidePath||"",sessionId:manifest.source?.sessionId||"SDK.Python"};
+    // Never load local computer paths or demo URLs on the public website.
+    if(PUBLIC_SITE) return {...defaults,mode:'hosted'};
     try {
-      const stored = JSON.parse(localStorage.getItem(settingsKey()) || "null");
-      const merged = { ...defaults, ...(stored && typeof stored === "object" ? stored : {}), mode:window.MorphoraHistologySource?.normalizeMode?.(stored?.mode||defaults.mode)||defaults.mode };
-      // Public visitor always starts with cloud-hosted, approved guest slides.
-      if (['hueso-1','hueso-4'].includes(manifest?.id) && ['morphora.cl','www.morphora.cl'].includes(location.hostname)) return defaults;
-      return merged;
-    } catch (_) { return defaults; }
+      const stored=JSON.parse(localStorage.getItem(settingsKey())||"null");
+      return {...defaults,...(stored && typeof stored==='object'?stored:{}),
+        mode:window.MorphoraHistologySource?.normalizeMode?.(stored?.mode||defaults.mode)||defaults.mode};
+    } catch(_){return defaults;}
   }
   function saveSettings() { localStorage.setItem(settingsKey(), JSON.stringify(currentSettings)); }
   function resetSettings() { const delivery=manifestDelivery(); localStorage.removeItem(settingsKey()); currentSettings = { mode:delivery.mode, hostedDescriptorUrl:delivery.hostedDescriptorUrl, serverUrl:normalizeServerUrl(manifest.source.serverUrl), slidePath:manifest.source.slidePath, sessionId:manifest.source.sessionId || "SDK.Python" }; syncDeveloperFields(); }
@@ -315,6 +318,12 @@
     if (!window.OpenSeadragon) throw new Error("OpenSeadragon did not load. Check your internet connection and reload the page.");
     viewer=OpenSeadragon({id:"histologyViewer",loadTilesWithAjax:Boolean(useAjax),prefixUrl:"https://cdnjs.cloudflare.com/ajax/libs/openseadragon/4.1.0/images/",showNavigator:true,navigatorPosition:"BOTTOM_RIGHT",navigatorWidth:"142px",navigatorHeight:"112px",showNavigationControl:false,showFullPageControl:false,visibilityRatio:.55,constrainDuringPan:true,minZoomImageRatio:.75,maxZoomPixelRatio:1.15,animationTime:.65,blendTime:.08,immediateRender:false,preserveViewport:false,gestureSettingsMouse:{clickToZoom:false,dblClickToZoom:true,scrollToZoom:true},gestureSettingsTouch:{pinchToZoom:true,flickEnabled:true},ajaxWithCredentials:false,crossOriginPolicy:false});
     viewer.addHandler("open",()=>{els.viewerStage.classList.add("is-ready");els.scaleOverlay.hidden=false;clearError();updateReadouts();renderStructures();renderPersonalAnnotations();renderDrawings();renderPersonalDraftOverlay();renderStudioDraftOverlay();renderLearningTarget();setStatus("connected",tr("statusConnected"),tr("streamingTitle"),activeProvider==="hosted-dzi"?tr("hostedStreamingBody"):activeProvider==="pma-start"?tr("localStreamingBody"):tr("streamingBody"));syncProviderUi();els.studentConnectCard.hidden=true;});
+    let tileFailures=0;
+    viewer.addHandler('tile-load-failed',()=>{
+      if (++tileFailures>=3) setError(language==='es'?'No se pudieron cargar algunos mosaicos':'Some slide tiles failed to load',
+        language==='es'?'Comprueba tu conexión y sesión; pulsa Reintentar.':'Check your connection and session, then select Retry.');
+    });
+    viewer.addHandler("open",()=>{tileFailures=0;});
     viewer.addHandler("open-failed",(event)=>setError(language==="es"?"No se pudieron abrir los mosaicos":"Slide tiles could not be opened",event?.message||(activeProvider==="hosted-dzi"?tr("hostedFailedBody"):tr("serverFailedBody"))));
     ["animation","animation-finish","resize","pan","zoom"].forEach(name=>viewer.addHandler(name,()=>{updateReadouts();renderStructures();renderPersonalAnnotations();renderDrawings();renderPersonalDraftOverlay();renderStudioDraftOverlay();renderLearningTarget();}));
     viewer.addHandler("canvas-click",event=>{if(learningSession?.type==="quiz"&&learningSession.awaitingLocate&&event.quick)handleLocateAnswer(event.position);});
@@ -795,7 +804,33 @@
 
   async function init(){
     cacheElements();applyTheme();bind();
-    try{await Promise.resolve(window.MorphoraLocalVault?.ready).catch(()=>{});await updateHistologyCloudUi();const response=await fetch(MANIFEST_URL,{cache:"no-store"});if(!response.ok)throw new Error(`Manifest returned HTTP ${response.status}.`);sourceManifest=await response.json();manifest=clone(sourceManifest);applyManifest();applyCopy();setDrawTool("pen");els.drawingSizeValue.textContent=els.drawingSize.value;if(location.protocol==="file:")setError(tr("liveServerTitle"),tr("liveServerBody"));else{setStatus("idle",tr("statusIdle"));setTimeout(()=>connectSlide({silent:true}),180);} }
+    try{
+      await Promise.resolve(window.MorphoraLocalVault?.ready).catch(()=>{});
+      await updateHistologyCloudUi();
+      let published=null;
+      try {
+        published=await Promise.race([
+          window.MorphoraHistologyLibrary?.getPublished?.(requestedSlide)||Promise.resolve(null),
+          new Promise((_,reject)=>setTimeout(()=>reject(Error('Cloud manifest lookup timed out')),4500))
+        ]);
+      }catch(e){console.warn('Histology cloud manifest unavailable; checking bundled manifest',e);}
+      if(published?.document?.manifest){sourceManifest=published.document.manifest;}
+      else{
+        // New slides must have a published cloud record. Do not expose an
+        // unregistered R2 folder through the student-facing browser.
+        const response=await fetch(MANIFEST_URL,{cache:'no-store'});
+        if(!response.ok)throw new Error(`Slide not published or manifest unavailable (HTTP ${response.status}).`);
+        sourceManifest=await response.json();
+        if(PUBLIC_SITE){
+          const old=['hueso-1','hueso-4'].includes(requestedSlide);
+          sourceManifest.delivery={mode:'hosted',hosted:{type:'dzi',descriptorUrl:old?window.MorphoraHistologyLibrary.descriptor(requestedSlide):'',barcodeUrl:''},fallback:{type:'pma-start'}};
+        }
+      }
+      manifest=clone(sourceManifest);applyManifest();applyCopy();setDrawTool('pen');
+      els.drawingSizeValue.textContent=els.drawingSize.value;
+      if(location.protocol==='file:')setError(tr('liveServerTitle'),tr('liveServerBody'));
+      else{setStatus('idle',tr('statusIdle'));setTimeout(()=>connectSlide({silent:true}),180);}
+    }
     catch(error){setError(language==="es"?"No se pudo cargar el manifiesto de histología":"Histology manifest failed to load",error?.message||String(error));}
   }
 

@@ -40,7 +40,7 @@
     "mode": "hosted",
     "hosted": {
       "type": "dzi",
-      "descriptorUrl": "https://morphora-histology-gateway.martin-fuentesvet.workers.dev/demo/slides/hueso-1/slide.dzi",
+      "descriptorUrl": "https://morphora-histology-gateway.martin-fuentesvet.workers.dev/slides/hueso-1/slide.dzi",
       "barcodeUrl": ""
     },
     "fallback": {

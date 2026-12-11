@@ -7,20 +7,21 @@
   <meta name="theme-color" content="#1c0d1b" />
   <title>MORPHORA Histology</title>
   <link rel="icon" type="image/svg+xml" href="assets/branding/morphora-icon-primary.svg" />
-  <link rel="stylesheet" href="histology/histology-menu.css?v=5.1.1-h082" />
-  <script defer src="release-meta.js?v=5.1.1"></script>
-  <script defer src="app-config.js?v=5.1.1"></script>
-  <script defer src="models.js?v=5.1.1"></script>
-  <script defer src="storage.js?v=5.1.1"></script>
-  <script defer src="backend-config.js?v=5.1.1"></script>
-  <script defer src="backend/supabase-loader.js?v=5.1.1"></script>
-  <script defer src="backend/backend-client.js?v=5.1.1"></script>
-  <script defer src="backend/auth-service.js?v=5.1.1"></script>
-  <script defer src="backend/local-vault.js?v=5.1.1"></script>
-  <script defer src="backend/sync-service.js?v=5.1.1"></script>
-  <script defer src="backend/cloud-sync-engine.js?v=5.1.1"></script>
-  <script defer src="backend/histology-sync-service.js?v=5.1.1-h082"></script>
-  <script defer src="histology/histology-menu.js?v=5.1.1-h083"></script>
+  <link rel="stylesheet" href="histology/histology-menu.css?v=5.2" />
+  <script defer src="release-meta.js?v=5.2.0"></script>
+  <script defer src="app-config.js?v=5.2.0"></script>
+  <script defer src="models.js?v=5.2.0"></script>
+  <script defer src="storage.js?v=5.2.0"></script>
+  <script defer src="backend-config.js?v=5.2.0"></script>
+  <script defer src="backend/supabase-loader.js?v=5.2.0"></script>
+  <script defer src="backend/backend-client.js?v=5.2.0"></script>
+  <script defer src="backend/auth-service.js?v=5.2.0"></script>
+  <script defer src="backend/local-vault.js?v=5.2.0"></script>
+  <script defer src="backend/sync-service.js?v=5.2.0"></script>
+  <script defer src="backend/cloud-sync-engine.js?v=5.2.0"></script>
+  <script defer src="backend/histology-sync-service.js?v=5.2"></script>
+  <script defer src="histology/histology-cloud-library.js?v=5.2"></script>
+  <script defer src="histology/histology-menu.js?v=5.2"></script>
 </head>
 <body>
   <a class="skip-link" href="#histologyMain">Skip to histology content</a>
@@ -37,6 +38,7 @@
         <button class="library-cloud-pill" id="libraryCloudButton" type="button" data-state="local" title="Histology cloud sync"><span class="cloud-dot" aria-hidden="true"></span><span id="libraryCloudText">Guest · Local</span></button>
         <button class="header-button language-button" id="languageButton" type="button" aria-label="Change language"><span aria-hidden="true">◎</span><span id="languageCode">EN</span></button>
         <button class="header-button" id="themeButton" type="button" aria-label="Toggle theme"><span id="themeIcon" aria-hidden="true">☾</span></button>
+        <a class="anatomy-link" href="histology-manager.html" title="Editor access required">Manage library</a>
         <a class="anatomy-link" href="index.html"><span data-copy="anatomy">Anatomy</span><span aria-hidden="true">→</span></a>
       </div>
     </header>
@@ -53,7 +55,7 @@
             <p class="hero-body" data-copy="heroBody">Navigate digitized histological specimens at true whole-slide scale, with a learning environment designed specifically for microscopy.</p>
             <div class="hero-actions">
               <button class="primary-cta" id="exploreSlidesButton" type="button"><span data-copy="exploreSlides">Explore slides</span><span aria-hidden="true">↓</span></button>
-              <span class="poc-badge">Library v0.8.3</span>
+              <span class="poc-badge">Library v5.2</span>
             </div>
           </div>
 
@@ -127,7 +129,7 @@
 
     <footer class="histo-footer">
       <div><strong>MORPHORA</strong><span data-copy="footerCopy">Explore. Learn. Understand.</span></div>
-      <span data-copy="footerModule">Histology · Library v0.8.3</span>
+      <span data-copy="footerModule">Histology · Library v5.2</span>
     </footer>
   </div>
 </body>

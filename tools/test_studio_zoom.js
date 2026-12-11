@@ -27,7 +27,7 @@ assert.match(html, /<details class="cloud-studio-panel"/);
 assert.match(read('index.html'), /studio\/zoom-visibility\.js/);
 const css = read('studio/studio.css');
 assert.match(css, /\.studio-layout \{ flex: 1 1 auto; height: auto; min-height: 0; overflow: hidden;/);
-console.log('✓ MORPHORA Studio V5.1.1 zoom windows, drag cleanup, layout integration');
+console.log('✓ MORPHORA Studio V5.2.0 zoom windows, drag cleanup, layout integration');
 
 // Functional regression: releasing over the overlay itself must end a drag, even
 // when that overlay stops event bubbling. The listener must be capture-phase.
