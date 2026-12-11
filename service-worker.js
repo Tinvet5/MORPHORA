@@ -25,6 +25,8 @@ const APP_SHELL = [
   "./histology-manager.html",
   "./histology/histology-menu.css",
   "./histology/histology-gallery-polish.css",
+  "./histology/histology-library-experience.css",
+  "./histology/histology-library-data.js",
   "./histology/histology-menu.js",
   "./histology/histology-poc.css",
   "./histology/histology-visual-polish.css",

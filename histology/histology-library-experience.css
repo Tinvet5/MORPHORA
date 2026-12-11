@@ -1,0 +1,95 @@
+/* MORPHORA V5.2.3 — specimen library, curated collections and private previews.
+   Existing V5.2.2 brand foundations remain unchanged. */
+:root{--library-ink:#40283c;--library-fuchsia:#eb91b6}
+.catalog-wrap{padding-top:46px}
+.catalog-wrap .section-heading{margin-bottom:22px}
+.catalog-wrap .section-heading h2{font-size:clamp(31px,3.5vw,46px);letter-spacing:-.052em}
+.catalog-wrap .section-intro{max-width:520px}
+.library-collections{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin-bottom:34px}
+.collection-tile{position:relative;display:flex;align-items:center;text-align:left;gap:21px;min-height:158px;padding:23px 26px;overflow:hidden;color:var(--text);border:1px solid color-mix(in srgb,var(--border) 72%,var(--purple) 28%);border-radius:22px;cursor:pointer;background:linear-gradient(128deg,color-mix(in srgb,var(--surface) 87%,var(--purple) 13%),var(--surface));box-shadow:0 17px 34px rgba(31,9,32,.06);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.collection-tile:nth-child(2){background:linear-gradient(128deg,color-mix(in srgb,var(--surface) 85%,var(--pink) 15%),var(--surface));border-color:color-mix(in srgb,var(--border) 72%,var(--pink) 28%)}
+.collection-tile::before{content:"";position:absolute;width:245px;height:245px;right:-83px;top:-96px;background:radial-gradient(circle,color-mix(in srgb,var(--purple) 13%,transparent) 12%,transparent 69%);pointer-events:none}
+.collection-tile:nth-child(2)::before{background:radial-gradient(circle,color-mix(in srgb,var(--pink) 15%,transparent) 12%,transparent 69%)}
+.collection-tile:hover,.collection-tile.is-selected{transform:translateY(-3px);border-color:color-mix(in srgb,var(--pink) 60%,var(--border));box-shadow:0 20px 50px rgba(23,8,24,.14)}
+.collection-tile:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.collection-art{position:relative;flex:none;display:grid;place-items:center;width:100px;height:100px;border-radius:25px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 13px 27px rgba(43,13,51,.1)}
+.collection-art-bone{color:#f5cafa;background:radial-gradient(circle at 24% 20%,#875baf,#543264 77%)}
+.collection-art-lymph{color:#ffe1f0;background:radial-gradient(circle at 24% 20%,#df85ae,#925178 77%)}
+.collection-copy{position:relative;display:flex;flex-direction:column;min-width:0;gap:8px}
+.collection-copy small{color:var(--faint);font-size:10px;font-weight:800;letter-spacing:.13em}
+.collection-copy strong{font-size:24px;line-height:1.2;letter-spacing:-.04em}
+.collection-copy>span{color:var(--muted);font-size:12px}
+.collection-copy b{color:var(--pink);font-size:12px}
+.collection-arrow{position:absolute;right:22px;top:20px;color:var(--faint);font-size:20px}
+.library-lower-head{display:flex;justify-content:space-between;align-items:center;gap:15px;border-bottom:1px solid var(--border);padding-bottom:13px}
+.view-tabs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.view-tab{display:inline-flex;gap:9px;align-items:center;min-height:43px;padding:0 16px;border:1px solid transparent;border-radius:13px;background:transparent;color:var(--muted);font-size:12px;font-weight:760;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.view-tab>span:first-child{font-size:19px;font-weight:500;line-height:1}
+.view-tab.is-active{background:linear-gradient(125deg,var(--pink-soft),var(--purple-soft));border-color:var(--border-strong);color:var(--pink)}
+.view-tab:hover:not(.is-active){color:var(--text);background:var(--surface-2)}
+.view-tab em{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:7px;background:var(--pink-soft);color:var(--pink);font-style:normal;font-size:10px}
+.library-storage-hint{color:var(--faint);font-size:10px;letter-spacing:.01em}
+.catalog-toolbar{margin-top:18px}
+.library-results-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px}
+#libraryResultCount{color:var(--muted);font-size:12px;font-weight:650}
+.library-sort-label{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;font-weight:700}
+.library-sort-label select{min-height:38px;max-width:190px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);padding:0 30px 0 12px;cursor:pointer;font-size:11px;font-weight:650}
+.catalog-grid{margin-top:14px;gap:21px}
+.specimen-card.slide-card{grid-template-rows:195px 1fr;min-height:385px;background:linear-gradient(160deg,var(--surface),color-mix(in srgb,var(--surface) 95%,var(--purple) 5%));box-shadow:0 15px 38px rgba(25,8,30,.08)}
+.specimen-card .slide-preview{min-height:195px;background:radial-gradient(circle at 28% 24%,#f2c0da,#aa77bb 54%,#6c527f 100%)}
+.specimen-card .slide-preview[data-preview="bone"]{background:radial-gradient(circle at 24% 25%,#ecd0df,#a77baf 53%,#675481 100%)}
+.specimen-card .slide-preview[data-preview="pathology"]{background:radial-gradient(circle at 32% 22%,#efb4c7,#bb6e95 52%,#61405f 100%)}
+.specimen-card .slide-preview::before{inset:-20%;opacity:.55;transition:opacity .35s}
+.specimen-card .slide-preview::after{background:linear-gradient(180deg,rgba(20,7,31,.32),transparent 48%,rgba(34,9,30,.36))}
+.specimen-card .slide-preview.has-real-preview::before{opacity:0}
+.specimen-card .slide-photo,.detail-image>.slide-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#e9cad8;z-index:0}
+.specimen-card .preview-topline{z-index:3;inset:14px 14px auto;align-items:flex-start;gap:7px}
+.specimen-card .preview-topline .stain-badge{margin-left:auto;max-width:42%;white-space:normal}
+.favorite-button{display:grid;place-items:center;flex:none;width:37px;height:37px;border:1px solid rgba(255,255,255,.36);border-radius:12px;color:#fff;background:rgba(35,18,45,.51);backdrop-filter:blur(13px);cursor:pointer;box-shadow:0 6px 15px rgba(22,10,25,.13);transition:transform .18s,background .18s,border-color .18s}
+.favorite-button:hover{transform:scale(1.08);background:rgba(63,23,58,.75)}
+.favorite-button.is-favorite{color:#f7afd1;background:rgba(85,20,59,.8);border-color:#f29dc4}
+.favorite-button.is-favorite svg{fill:currentColor}
+.favorite-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.preview-caption{position:absolute;z-index:2;left:14px;bottom:14px;color:#fff;font-size:10px;font-weight:760;letter-spacing:.03em;text-shadow:0 1px 4px rgba(20,7,25,.6)}
+.specimen-card .slide-card-body{padding:20px}
+.specimen-card h3{margin-top:7px;font-size:19px}
+.specimen-card .slide-subtitle{min-height:32px;font-size:11px;line-height:1.55}
+.specimen-card .slide-meta{margin-top:13px}
+.specimen-card .slide-meta span{padding:6px 9px;border-radius:8px;font-size:10px;font-weight:650}
+.specimen-card .slide-card-actions{justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:17px}
+.details-button{min-height:37px;padding:0 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);color:var(--muted);cursor:pointer;font-size:11px;font-weight:800}
+.details-button:hover{border-color:var(--border-strong);color:var(--text)}
+.specimen-card .open-slide{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border:0;border-radius:11px;padding:0 16px;background:linear-gradient(125deg,var(--rose),var(--purple));color:#fff;font-size:11px;box-shadow:0 8px 20px rgba(104,34,81,.18)}
+.specimen-card .open-slide:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(104,34,81,.28)}
+.specimen-card .open-slide.is-unavailable{background:var(--surface-2);box-shadow:none;color:var(--muted);opacity:.73;pointer-events:none;font-size:10px}
+.empty-state .empty-reset{margin-top:20px;min-height:42px;padding:0 19px;border:1px solid var(--border-strong);border-radius:11px;background:var(--pink-soft);color:var(--pink);cursor:pointer;font-weight:750}
+/* Dialog: information is restrained; administrative image metadata stays in dev tools. */
+.slide-detail-overlay[hidden]{display:none!important}
+.slide-detail-overlay{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(12,4,17,.76);backdrop-filter:blur(10px)}
+body.detail-open{overflow:hidden}
+.slide-detail-panel{position:relative;display:grid;grid-template-columns:minmax(220px,.86fr) minmax(310px,1.14fr);max-width:min(880px,100%);max-height:min(88dvh,850px);overflow:auto;border:1px solid var(--border-strong);border-radius:26px;background:var(--surface);box-shadow:0 32px 110px rgba(0,0,0,.33)}
+.detail-close{position:absolute;right:18px;top:18px;z-index:5;width:40px;height:40px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer;font-size:24px}
+.detail-image{position:relative;display:flex;align-items:flex-end;min-height:390px;padding:23px;background:radial-gradient(circle at 35% 25%,#deb4db,#9b6eae 55%,#5c446e);overflow:hidden}
+.detail-image::before{content:"";position:absolute;inset:15%;background:radial-gradient(ellipse at 28% 29%,rgba(234,190,220,.75),transparent 45%),radial-gradient(ellipse at 75% 66%,rgba(96,42,130,.54),transparent 40%);filter:blur(10px)}
+.detail-image.has-real-preview::before{opacity:0}
+#detailImageCaption{position:relative;z-index:3;color:white;font-size:11px;font-weight:750;text-shadow:0 1px 8px rgba(20,10,25,.7)}
+.detail-content{padding:55px 35px 36px}
+.detail-eyebrow{color:var(--pink);font-size:11px;font-weight:800;letter-spacing:.13em;text-transform:uppercase}
+.detail-content h2{font-size:clamp(27px,3.2vw,37px);letter-spacing:-.05em;line-height:1.13;margin:16px 0}
+.detail-content>p{font-size:13px;line-height:1.75;color:var(--muted);margin:0}
+.detail-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:27px}
+.detail-facts>div{padding:13px 11px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2)}
+.detail-facts small{display:block;font-size:10px;color:var(--faint);margin-bottom:8px}
+.detail-facts strong{font-size:11px;line-height:1.4;display:block}
+.detail-content .detail-caveat{margin-top:22px;font-size:11px}
+.detail-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:32px}
+.detail-actions a,.detail-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:45px;padding:0 18px;border-radius:11px;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
+.detail-secondary{border:1px solid var(--border-strong);background:var(--pink-soft);color:var(--pink)}
+.detail-primary{border:0;background:linear-gradient(125deg,var(--rose),var(--purple));color:#fff}
+.detail-primary.is-unavailable{background:var(--surface-2);color:var(--muted);pointer-events:none}
+@media(max-width:1000px){.collection-tile{padding:18px;gap:15px}.collection-art{width:79px;height:79px;border-radius:20px}.collection-art svg{width:58px;height:58px}.collection-copy strong{font-size:20px}.library-storage-hint{display:none}}
+@media(max-width:700px){.library-collections{grid-template-columns:1fr;gap:11px;margin-bottom:24px}.collection-tile{min-height:116px}.collection-art{width:75px;height:75px}.view-tabs{width:100%;justify-content:space-between;gap:0}.view-tab{min-height:43px;padding:0 10px;font-size:11px}.view-tab>span:first-child{font-size:17px}.specimen-card.slide-card{grid-template-rows:190px auto;min-height:355px}.slide-detail-panel{grid-template-columns:1fr;max-width:520px;max-height:90dvh}.detail-image{min-height:185px;max-height:240px}.detail-content{padding:27px 25px}.detail-content h2{margin:10px 0}.detail-facts{margin-top:16px}.detail-actions{margin-top:22px}.slide-detail-overlay{padding:12px}}
+@media(max-width:390px){.view-tab{padding:0 7px;font-size:10px;gap:4px}.collection-copy strong{font-size:18px}.detail-facts{grid-template-columns:1fr}.detail-facts>div{padding:9px}.detail-close{right:12px;top:12px}}
+@media(prefers-reduced-motion:reduce){.collection-tile,.view-tab,.favorite-button,.specimen-card .open-slide{transition:none!important}.collection-tile:hover,.favorite-button:hover,.specimen-card .open-slide:hover{transform:none!important}}
+.specimen-card .stain-badge[hidden]{display:none!important}
+.specimen-card[data-collection="bone"] .open-slide:not(.is-unavailable){background:linear-gradient(125deg,#8758b2,#b26bad);color:#fff;border:0}

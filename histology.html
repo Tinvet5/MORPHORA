@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/branding/morphora-icon-primary.svg" />
   <link rel="stylesheet" href="histology/histology-menu.css?v=5.2.1" />
   <link rel="stylesheet" href="histology/histology-gallery-polish.css?v=5.2.2" />
+  <link rel="stylesheet" href="histology/histology-library-experience.css?v=5.2.3" />
   <script defer src="release-meta.js?v=5.2.0"></script>
   <script defer src="app-config.js?v=5.2.0"></script>
   <script defer src="models.js?v=5.2.0"></script>
@@ -22,7 +23,9 @@
   <script defer src="backend/cloud-sync-engine.js?v=5.2.0"></script>
   <script defer src="backend/histology-sync-service.js?v=5.2"></script>
   <script defer src="histology/histology-cloud-library.js?v=5.2"></script>
-  <script defer src="histology/histology-menu.js?v=5.2"></script>
+  <script defer src="histology/histology-source-provider.js?v=5.2.3"></script>
+  <script defer src="histology/histology-library-data.js?v=5.2.3"></script>
+  <script defer src="histology/histology-menu.js?v=5.2.3"></script>
 </head>
 <body>
   <a class="skip-link" href="#histologyMain">Skip to histology content</a>
@@ -82,6 +85,27 @@
           </div>
         </div>
 
+        <div class="library-collections" aria-label="Specimen collections">
+          <button class="collection-tile" id="boneCollectionButton" type="button" data-collection="bone">
+            <span class="collection-art collection-art-bone" aria-hidden="true"><svg viewBox="0 0 74 74" width="70" height="70"><path d="M14 30c-8-4-10-14-3-19s15-1 18 5l21 22c5-1 11-1 15 5 6 8 0 17-9 17-5 0-8-3-10-6L25 34c-4 2-8 1-11-4Z" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"/><circle cx="19" cy="19" r="3.5" fill="currentColor" opacity=".55"/><circle cx="55" cy="50" r="3.5" fill="currentColor" opacity=".55"/></svg></span>
+            <span class="collection-copy"><small data-copy="collectionEyebrow">Specimen collection</small><strong data-copy="boneTitle">Bone tissue</strong><span><b id="boneCount">5</b> <span data-copy="collectionSlides">slides</span></span></span>
+            <span class="collection-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="collection-tile" id="lymphCollectionButton" type="button" data-collection="lymphatic">
+            <span class="collection-art collection-art-lymph" aria-hidden="true"><svg viewBox="0 0 74 74" width="70" height="70"><circle cx="36" cy="37" r="24" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M21 35c7-15 23-9 30 0 6 10-2 20-14 20s-21-8-16-20Z" fill="currentColor" opacity=".2"/><circle cx="30" cy="29" r="5" fill="currentColor" opacity=".8"/><circle cx="44" cy="42" r="7" fill="currentColor" opacity=".62"/><circle cx="29" cy="46" r="3" fill="currentColor"/></svg></span>
+            <span class="collection-copy"><small data-copy="collectionEyebrow">Specimen collection</small><strong data-copy="lymphTitle">Lymphatic tissue</strong><span><b id="lymphCount">1</b> <span data-copy="collectionSlides">slides</span></span></span>
+            <span class="collection-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+
+        <div class="library-lower-head">
+          <div class="view-tabs" role="group" aria-label="Library view">
+            <button type="button" class="view-tab is-active" data-view="all" aria-pressed="true"><span aria-hidden="true">▦</span><span data-copy="viewAll">All specimens</span></button>
+            <button type="button" class="view-tab" data-view="favorites" aria-pressed="false"><span aria-hidden="true">♡</span><span data-copy="viewFavorites">Favorites</span><em id="favoriteCount" hidden>0</em></button>
+            <button type="button" class="view-tab" data-view="recent" aria-pressed="false"><span aria-hidden="true">◷</span><span data-copy="viewRecent">Recently opened</span></button>
+          </div>
+          <span class="library-storage-hint" data-copy="localCollectionsHint">Favorites are saved on this device</span>
+        </div>
         <div class="catalog-toolbar">
           <label class="search-field">
             <span aria-hidden="true">⌕</span>
@@ -95,6 +119,16 @@
           </div>
         </div>
 
+        <div class="library-results-row">
+          <span id="libraryResultCount" role="status" aria-live="polite"></span>
+          <label class="library-sort-label"><span data-copy="sortLabel">Sort</span>
+            <select id="librarySort" aria-label="Sort specimens">
+              <option value="curated" data-copy="sortRecommended">Recommended</option>
+              <option value="title" data-copy="sortAlphabetical">A–Z</option>
+              <option value="collection" data-copy="sortCollection">Collection</option>
+            </select>
+          </label>
+        </div>
         <div class="catalog-grid" id="catalogGrid" aria-live="polite">
           <div class="loading-card"><span class="spinner"></span><span data-copy="loading">Loading microscopic library…</span></div>
         </div>
@@ -102,7 +136,8 @@
         <div class="empty-state" id="emptyState" hidden>
           <div class="empty-mark" aria-hidden="true">◌</div>
           <h3 data-copy="emptyTitle">No slides match this view.</h3>
-          <p data-copy="emptyBody">Try another search or category.</p>
+          <p id="libraryEmptyBody" data-copy="emptyBody">Try another search or category.</p>
+          <button class="empty-reset" id="resetCatalogButton" type="button" data-copy="clearFilters">Show all specimens</button>
         </div>
       </section>
 
@@ -127,6 +162,25 @@
         </div>
       </section>
     </main>
+
+    <div id="slideDetailsOverlay" class="slide-detail-overlay" hidden>
+      <section class="slide-detail-panel" id="slideDetailsPanel" role="dialog" aria-modal="true" aria-labelledby="detailTitle" tabindex="-1">
+        <button class="detail-close" id="closeDetailsButton" type="button" aria-label="Close specimen details">×</button>
+        <div class="detail-image" id="detailImage"><span id="detailImageCaption" data-copy="previewPlaceholder">Specimen preview</span></div>
+        <div class="detail-content">
+          <span class="detail-eyebrow" id="detailType"></span>
+          <h2 id="detailTitle"></h2>
+          <p id="detailSubtitle"></p>
+          <div class="detail-facts">
+            <div><small data-copy="detailSpecies">Species</small><strong id="detailSpeciesValue"></strong></div>
+            <div><small data-copy="detailTissue">Tissue</small><strong id="detailTissueValue"></strong></div>
+            <div><small data-copy="detailStain">Stain</small><strong id="detailStainValue"></strong></div>
+          </div>
+          <p class="detail-caveat" id="detailCaveat"></p>
+          <div class="detail-actions"><button type="button" id="detailFavoriteButton" class="detail-secondary"></button><a id="detailOpenLink" class="detail-primary"></a></div>
+        </div>
+      </section>
+    </div>
 
     <footer class="histo-footer">
       <div><strong>MORPHORA</strong><span data-copy="footerCopy">Explore. Learn. Understand.</span></div>
