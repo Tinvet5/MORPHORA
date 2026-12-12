@@ -1,5 +1,5 @@
-/* MORPHORA V5.2.3 — Histology Library Experience. Student-first, bilingual,
-   account-scoped on-device favorites, authenticated private DZI previews. */
+/* MORPHORA V5.2.4 — public-read Histology previews for published slides.
+   Favorites remain account-scoped on this device; cloud sync remains opt-in. */
 (() => {
   'use strict';
   const CATALOG_URL='histology/catalog.json';
@@ -18,7 +18,7 @@
       footerCopy:'Explore. Learn. Understand.',footerModule:'Histology · Library v5.2.3',open:'Explore slide',pending:'Identification pending',
       cloudLocal:'Guest · Local',cloudSynced:'Cloud synced',cloudSyncing:'Syncing…',cloudOffline:'Offline · saved locally',cloudAttention:'Sync needs attention',cloudSignIn:'Sign in from the MORPHORA home screen to sync Histology workspaces across devices.',
       details:'Details',favorite:'Add to favorites',unfavorite:'Remove from favorites',favoriteShort:'Save',unfavoriteShort:'Saved',unavailable:'Cloud version coming soon',
-      previewPlaceholder:'Specimen artwork',previewReal:'Actual slide preview',previewPrivate:'Preview available after sign-in',
+      previewPlaceholder:'Specimen artwork',previewReal:'Actual slide preview',previewPrivate:'Preview available for published slides',
       resultOne:'specimen',resultMany:'specimens',detailSpecies:'Species',detailTissue:'Tissue',detailStain:'Stain',detailNotice:'Some scientific identification details are still being confirmed.',detailFavorite:'Save to favorites',detailUnfavorite:'Remove favorite',detailBack:'Close details'
     },
     es:{
@@ -34,7 +34,7 @@
       footerCopy:'Explora. Aprende. Comprende.',footerModule:'Histología · Biblioteca v5.2.3',open:'Explorar lámina',pending:'Identificación pendiente',
       cloudLocal:'Invitado · Local',cloudSynced:'Sincronizado',cloudSyncing:'Sincronizando…',cloudOffline:'Sin conexión · guardado local',cloudAttention:'La sincronización requiere atención',cloudSignIn:'Inicia sesión desde la página principal de MORPHORA para sincronizar espacios de Histología.',
       details:'Detalles',favorite:'Añadir a favoritos',unfavorite:'Quitar de favoritos',favoriteShort:'Guardar',unfavoriteShort:'Guardado',unavailable:'Próximamente en la nube',
-      previewPlaceholder:'Arte ilustrativo',previewReal:'Vista real de la lámina',previewPrivate:'Vista previa disponible al iniciar sesión',
+      previewPlaceholder:'Arte ilustrativo',previewReal:'Vista real de la lámina',previewPrivate:'Vista previa para láminas publicadas',
       resultOne:'muestra',resultMany:'muestras',detailSpecies:'Especie',detailTissue:'Tejido',detailStain:'Tinción',detailNotice:'Algunos detalles de identificación científica todavía están pendientes de confirmación.',detailFavorite:'Guardar en favoritos',detailUnfavorite:'Quitar favorito',detailBack:'Cerrar detalles'
     }
   };
@@ -180,16 +180,15 @@
     if(!slide?.cloudReady||!lib||!source||thumbUrls.has(id)||thumbErrors.has(id)||thumbJobs.has(id))return;
     const generation=loadSequence;
     const job=(async()=>{
-      const auth=await session();
-      if(!auth?.access_token)return; // No public images, no proxying, no auth bypass.
-      const headers={Authorization:`Bearer ${auth.access_token}`};
+      // The gateway checks the published registry before allowing public reads.
+      // Never pass privileged Supabase tokens in public thumbnails.
       const descUrl=lib.descriptor(id);
-      const desc=await fetch(descUrl,{headers,cache:'no-store'});
+      const desc=await fetch(descUrl,{cache:'no-store'});
       if(!desc.ok)throw new Error(`Descriptor ${desc.status}`);
       const info=source.parseDziDescriptor(await desc.text(),descUrl);
       const level=Data.previewLevel(info.TileSize);
       if(level===null)throw new Error('Unsupported tile size');
-      const tile=await fetch(source.tileUrl(info,Math.min(level,info.MaxZoomLevel),0,0),{headers,cache:'no-store'});
+      const tile=await fetch(source.tileUrl(info,Math.min(level,info.MaxZoomLevel),0,0),{cache:'no-store'});
       if(!tile.ok||!String(tile.headers.get('content-type')||'').startsWith('image/'))throw new Error(`Preview ${tile.status}`);
       const blob=await tile.blob();
       if(blob.size>2_000_000)throw new Error('Thumbnail tile exceeded preview budget');
@@ -315,7 +314,9 @@
       const response=await fetch(CATALOG_URL,{cache:'no-store'});
       if(!response.ok)throw new Error(`HTTP ${response.status}`);
       const data=await response.json();
-      catalog={...data,slides:(data.slides||[]).filter(s=>Data.validId(s?.id)).map(s=>({...s,cloudReady:['hueso-1','hueso-4'].includes(s.id)}))};
+      // Fail closed for visitors: only records returned by the published
+      // registry should be presented as available on the public site.
+      catalog={...data,slides:(data.slides||[]).filter(s=>Data.validId(s?.id)).map(s=>({...s,cloudReady:false}))};
       libraryLoaded=true;render();await populateFromCloud();
     }catch(err){
       els.grid.innerHTML=`<div class="loading-card">${language==='es'?'No se pudo cargar la biblioteca de histología.':'The histology library could not be loaded.'}</div>`;

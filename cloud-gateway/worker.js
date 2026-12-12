@@ -1,12 +1,12 @@
 /**
- * MORPHORA Histology V5.2 — authenticated private R2 DZI gateway.
- * Deploy separately in Cloudflare. Public DEMO routes are REMOVED.
- * Binding: HISTOLOGY_BUCKET => morphora-histology-private
- * Variables: SUPABASE_URL, ALLOWED_USER_IDS, ALLOWED_ORIGINS.
- * Additional variable for dynamically published slides: SUPABASE_PUBLISHABLE_KEY.
- * Optional explicit access policy: HISTOLOGY_ACCESS_MODE = 'authenticated';
- * otherwise the original ALLOWED_USER_IDS whitelist remains enforced.
- * DO NOT enable authenticated mode until subscriber/entitlement rules are implemented.
+ * MORPHORA V5.2.4 — optional public READ for PUBLISHED Histology DZI only.
+ * Keep HISTOLOGY_BUCKET private and ALLOWED_USER_IDS restricted to editors.
+ * Set HISTOLOGY_ACCESS_MODE=public to permit anonymous GET/HEAD under /slides/.
+ * Public slide routes require a current Supabase published record (fail closed).
+ * The /admin/check/slides/ route ALWAYS requires a verified editor JWT.
+ * Other access modes retain the V5.2 authenticated/whitelist behavior.
+ * Variables: SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, ALLOWED_ORIGINS,
+ * ALLOWED_USER_IDS, HISTOLOGY_ACCESS_MODE.
  */
 
 const encoder = new TextEncoder();
@@ -93,7 +93,9 @@ function objectFromPath(pathname){
   return {id,key:`${id}/${match[2]}`,admin};
 }
 async function isPublished(id,env){
-  if(LEGACY_IDS.has(id))return true;
+  // Legacy pilot access remains in place for restricted mode, but public
+  // visitors may view ONLY explicitly published database records.
+  if(env.HISTOLOGY_ACCESS_MODE!=='public' && LEGACY_IDS.has(id))return true;
   const existing=publishedCache.get(id);
   if(existing&&existing.until>Date.now())return existing.published;
   const origin=getSupabaseOrigin(env),apiKey=String(env.SUPABASE_PUBLISHABLE_KEY||'');
@@ -140,14 +142,19 @@ export default {
     const route=objectFromPath(url.pathname);
     if(!route||url.search)return errorResponse(404,'Not found',cors);
     if(!env.HISTOLOGY_BUCKET)return errorResponse(503,'Gateway not configured',cors);
-    const match=/^Bearer ([A-Za-z0-9._-]+)$/i.exec(request.headers.get('Authorization')||'');
-    if(!match)return errorResponse(401,'Authentication required',cors);
-    let claims;
-    try{claims=await verifySessionJWT(match[1],env);}
-    catch(_){return errorResponse(503,'Authentication temporarily unavailable',cors);}
-    if(!claims)return errorResponse(401,'Invalid or expired session',cors);
-    if(!allowedUser(claims.sub,env))return errorResponse(403,'Not authorized for slides',cors);
-    if(route.admin&&!isEditorAllowed(claims.sub,env))return errorResponse(403,'Editor access required',cors);
+    // Public mode is READ-ONLY and applies solely to the published slide path.
+    // The authenticated admin verification path is never made public.
+    const isPublicRead=env.HISTOLOGY_ACCESS_MODE==='public'&&!route.admin;
+    if(!isPublicRead){
+      const match=/^Bearer ([A-Za-z0-9._-]+)$/i.exec(request.headers.get('Authorization')||'');
+      if(!match)return errorResponse(401,'Authentication required',cors);
+      let claims;
+      try{claims=await verifySessionJWT(match[1],env);}
+      catch(_){return errorResponse(503,'Authentication temporarily unavailable',cors);}
+      if(!claims)return errorResponse(401,'Invalid or expired session',cors);
+      if(!allowedUser(claims.sub,env))return errorResponse(403,'Not authorized for slides',cors);
+      if(route.admin&&!isEditorAllowed(claims.sub,env))return errorResponse(403,'Editor access required',cors);
+    }
     if(!route.admin){
       try{if(!await isPublished(route.id,env))return errorResponse(404,'Slide not published',cors);}
       catch(_){return errorResponse(503,'Slide registry temporarily unavailable',cors);}

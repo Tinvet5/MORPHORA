@@ -13,7 +13,7 @@
     "check:static": "python tools/check_static.py",
     "schema:check": "python tools/migrate_schema.py --check",
     "schema:migrate": "python tools/migrate_schema.py --write",
-    "check": "npm run check:js && npm run check:python && npm run check:models && npm run check:storage && npm run check:i18n && npm run check:study && npm run check:validation && npm run check:static && npm run check:studio-ux && npm run check:cloud-studio && npm run check:histology && npm run check:histology-hosted && npm run check:histology-pilot && npm run check:histology-pma-export && npm run check:histology-sync-runtime && npm run check:backend-runtime && npm run check:auth-runtime && npm run check:preferences-runtime && npm run check:sync-runtime && npm run check:personal-sync-runtime && npm run check:learning-sync-runtime && npm run check:backend && npm run check:auth && npm run check:preferences && npm run check:sync-foundation && npm run check:notes-bookmarks && npm run check:learning-sync && npm run check:sync-ux && npm run check:final-hardening-runtime && npm run check:final-hardening && npm run check:release-candidate && npm run schema:check && npm run validate:project && npm run performance:audit && npm run check:student-ui && npm run check:library-experience",
+    "check": "npm run check:js && npm run check:python && npm run check:models && npm run check:storage && npm run check:i18n && npm run check:study && npm run check:validation && npm run check:static && npm run check:studio-ux && npm run check:cloud-studio && npm run check:histology && npm run check:histology-hosted && npm run check:histology-pilot && npm run check:histology-pma-export && npm run check:histology-sync-runtime && npm run check:backend-runtime && npm run check:auth-runtime && npm run check:preferences-runtime && npm run check:sync-runtime && npm run check:personal-sync-runtime && npm run check:learning-sync-runtime && npm run check:backend && npm run check:auth && npm run check:preferences && npm run check:sync-foundation && npm run check:notes-bookmarks && npm run check:learning-sync && npm run check:sync-ux && npm run check:final-hardening-runtime && npm run check:final-hardening && npm run check:release-candidate && npm run schema:check && npm run validate:project && npm run performance:audit && npm run check:student-ui && npm run check:library-experience && npm run check:public-histology",
     "build:release": "python tools/build_release.py",
     "check:release": "python tools/check_release.py",
     "release:verify": "npm run check:backend && npm run check:auth && npm run check:preferences && npm run check:sync-foundation && npm run check:notes-bookmarks && npm run check:learning-sync && npm run check:sync-ux && npm run check:final-hardening && npm run check:release-candidate && npm run build:release && npm run check:release",
@@ -50,6 +50,7 @@
     "check:cloud-studio": "node tools/test_cloud_studio.js",
     "check:studio-ux": "node tools/test_studio_zoom.js",
     "check:student-ui": "node tools/test_histology_student_ui.js && node tools/test_histology_visual_polish.js",
-    "check:library-experience": "node tools/test_histology_library_experience.js"
+    "check:library-experience": "node tools/test_histology_library_experience.js",
+    "check:public-histology": "node tools/test_histology_public_access.mjs"
   }
 }

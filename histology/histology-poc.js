@@ -246,13 +246,11 @@
   const HISTOLOGY_GATEWAY_ORIGIN = "https://morphora-histology-gateway.martin-fuentesvet.workers.dev";
   async function hostedAuthorizationHeaders(descriptorUrl) {
     const url = new URL(descriptorUrl, location.href);
-    // Never forward a user's Supabase bearer token to a URL entered in Developer Setup.
-    if (url.origin !== HISTOLOGY_GATEWAY_ORIGIN || !url.pathname.startsWith('/slides/')) return {};
-    const {session,error} = await window.MorphoraAuth?.getSession?.() || {};
-    if (error || !session?.access_token) throw new Error(language === 'es'
-      ? 'Inicia sesión en MORPHORA para ver esta lámina privada.'
-      : 'Sign in to MORPHORA to open this private slide.');
-    return {Authorization:`Bearer ${session.access_token}`};
+    // Published slides are public-read in V5.2.4; keep the admin verification
+    // endpoint strictly authenticated in Histology Library Manager.
+    // Never forward a user's bearer token to user-configured external URLs.
+    if (url.origin === HISTOLOGY_GATEWAY_ORIGIN && url.pathname.startsWith('/slides/')) return {};
+    return {};
   }
   async function getHostedDziInfo(descriptorOverride=""){
     const descriptorUrl=hostedDescriptorUrl(descriptorOverride||currentSettings?.hostedDescriptorUrl||"");
@@ -822,8 +820,8 @@
         if(!response.ok)throw new Error(`Slide not published or manifest unavailable (HTTP ${response.status}).`);
         sourceManifest=await response.json();
         if(PUBLIC_SITE){
-          const old=['hueso-1','hueso-4'].includes(requestedSlide);
-          sourceManifest.delivery={mode:'hosted',hosted:{type:'dzi',descriptorUrl:old?window.MorphoraHistologyLibrary.descriptor(requestedSlide):'',barcodeUrl:''},fallback:{type:'pma-start'}};
+          // Fallback manifests must never bypass the public published registry.
+          sourceManifest.delivery={mode:'hosted',hosted:{type:'dzi',descriptorUrl:'',barcodeUrl:''},fallback:{type:'pma-start'}};
         }
       }
       manifest=clone(sourceManifest);applyManifest();applyCopy();setDrawTool('pen');

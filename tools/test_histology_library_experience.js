@@ -25,11 +25,12 @@ const html=read('histology.html'),js=read('histology/histology-menu.js'),css=rea
 for(const id of ['catalogGrid','searchInput','librarySort','favoriteCount','slideDetailsPanel','detailFavoriteButton','detailOpenLink','boneCollectionButton','lymphCollectionButton','resetCatalogButton'])assert(html.includes(`id="${id}"`),`Missing ${id}`);
 for(const name of ['histology-library-data.js','histology-library-experience.css','histology-source-provider.js']){assert(html.includes(name));assert(sw.includes(name));}
 assert(js.includes('MorphoraHistologyLibrary?.listPublished'),'Cloud publication must be retained');
-assert(js.includes('Authorization:`Bearer ${auth.access_token}`'),'Private previews must use existing authorization');
+assert(js.includes("fetch(descUrl,{cache:'no-store'})"),'Public previews must load published descriptors without a bearer token');
+assert(!js.includes('Authorization:`Bearer ${auth.access_token}`'),'Public thumbnails should never forward privileged bearer tokens');
 assert(js.includes('parseDziDescriptor'),'Previews must parse real DZI descriptor');
 assert(js.includes('URL.revokeObjectURL'),'Private preview object URLs must be cleaned up');
 assert(js.includes('morphora:histology:library:v1:${account}'),'Library preference storage must be account-scoped');
 assert(js.includes('data-filter')&&html.includes('data-filter="collection:bone"'),'Legacy filters must remain');
 assert(css.includes('prefers-reduced-motion:reduce')&&css.includes('max-width:700px'),'Responsive/reduced motion styles must exist');
 assert(!html.includes('https://images.')&&!js.includes('cloudflareinsights'),'No third-party images or trackers allowed');
-console.log('PASS V5.2.3 library: favorites, recent, filters, sorting, private previews, catalog, accessibility contracts');
+console.log('PASS V5.2.3 library: favorites, recent, filters, sorting, public previews, catalog, accessibility contracts');
